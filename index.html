@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tenis Over/Under · Análisis de totales de juegos</title>
+<meta name="description" content="Predicción, consulta histórica y registro de apuestas de totales de juegos en tenis ATP y WTA.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="assets/favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="stylesheet" href="assets/hub.css">
+</head><body>
+<header>
+  <a class="brand" href="#partido" title="Tenis Over/Under"><img src="assets/logo.svg" alt=""><span><b>Tenis Over/Under</b><small>TOTALES DE JUEGOS · ATP Y WTA</small></span></a>
+  <nav id="nav" aria-label="Apartados">
+    <a class="cap" href="#partido" data-src="paginas/captura/index.html">Partido</a>
+    <span class="sep"></span>
+    <a href="#predictor" data-src="paginas/predictor/index.html">Predictor</a>
+    <a href="#calculadora" data-src="paginas/calculadora/index.html">Calculadora</a>
+    <span class="sep"></span>
+    <a href="#consulta" data-src="paginas/consulta-simple/index.html">Consulta simple</a>
+    <a href="#atp" data-src="paginas/consulta-segmentos/atp/index.html">Segmentos ATP</a>
+    <a href="#wta" data-src="paginas/consulta-segmentos/wta/index.html">Segmentos WTA</a>
+  </nav>
+</header>
+<div id="vistas"><div id="cargando"><img src="assets/logo.svg" alt=""><span>Cargando…</span></div></div>
+<div id="aviso" role="status"></div>
+<div id="informe"></div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#nav a')), cont=document.getElementById('vistas'), aviso=document.getElementById('aviso');
+  var marcos={}, cargados={}, activo='', listos={}, esperas={}, respuestas={}, idInforme=0, estado=null, registro=[], KEY='tenis_partido', KEYR='tenis_registro';
+  try{ estado=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){}
+  try{ registro=JSON.parse(localStorage.getItem(KEYR)||'[]')||[] }catch(e){ registro=[] }
+
+  function nombre(a){return a.getAttribute('href').slice(1)}
+  function enlace(k){return links.filter(function(x){return nombre(x)===k})[0]}
+  function marcoDe(fuente){ for(var k in marcos){ if(marcos[k].contentWindow===fuente) return k } return null }
+  function mandar(k){
+    if(!estado||!marcos[k]||!marcos[k].contentWindow) return;
+    marcos[k].contentWindow.postMessage({tipo:k==='partido'?'estado':'partido',datos:estado},'*');
+  }
+  function toast(t,ms){ aviso.textContent=t; aviso.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){aviso.classList.remove('on')},ms||3500) }
+  function dormir(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+
+  // cada apartado se carga la primera vez que se necesita y se queda en memoria (el predictor pesa ~10 MB)
+  function crearMarco(k){
+    if(marcos[k]) return marcos[k];
+    var a=enlace(k), f=document.createElement('iframe'); f.title=a.textContent; f.src=a.dataset.src;
+    f.addEventListener('load',function(){ cargados[k]=true; actualizarCarga() });
+    cont.appendChild(f); marcos[k]=f; return f;
+  }
+  function actualizarCarga(){ document.getElementById('cargando').classList.toggle('on',!cargados[activo]) }
+  function ir(){
+    var h=location.hash||'#partido';
+    var a=links.filter(function(x){return x.getAttribute('href')===h})[0]||links[0], k=nombre(a);
+    links.forEach(function(x){x.removeAttribute('aria-current')});
+    a.setAttribute('aria-current','page');
+    crearMarco(k);
+    for(var n in marcos) marcos[n].classList.toggle('on',n===k);
+    activo=k; actualizarCarga();
+    document.title=a.textContent+' · Tenis Over/Under';
+  }
+
+  // ---------- Informe PDF ----------
+  function esperarListo(k){
+    return new Promise(function(ok){
+      if(listos[k]) return ok();
+      (esperas[k]=esperas[k]||[]).push(ok); setTimeout(ok,30000);
+    });
+  }
+  function pedirInforme(k,tipo){
+    return new Promise(function(ok){
+      var id=++idInforme; respuestas[id]=ok;
+      marcos[k].contentWindow.postMessage({tipo:tipo||'informe',id:id},'*');
+      setTimeout(function(){ if(respuestas[id]){ delete respuestas[id]; ok(null) } },10000);
+    });
+  }
+  // Quita el tema oscuro y adapta :root/body al contenedor del informe (así se ve igual que la página, pero clara)
+  function prepararCss(css){
+    var re=/@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{/g, m;
+    while((m=re.exec(css))){
+      var i=m.index+m[0].length, n=1;
+      while(i<css.length&&n>0){ var ch=css[i++]; if(ch==='{') n++; else if(ch==='}') n--; }
+      css=css.slice(0,m.index)+css.slice(i); re.lastIndex=m.index;
+    }
+    return css.replace(/:root/g,':host').replace(/(^|[\s,{}])(html|body)(?=[\s,{.:\[])/g,'$1.rpt');
+  }
+  var BASE_RPT=':host{display:block}.rpt{margin:0;padding:0;min-height:0!important;background:#fff;color:#14202b;max-width:none}.rpt,.rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.result-card,table tr{break-inside:avoid}*{animation:none!important;transition:none!important}.tw{overflow:visible!important}.rpt table{width:100%;font-size:11px}.rpt td,.rpt th{word-break:break-word}';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function portada(d){
+    var div=document.createElement('div'), fav=d.fav===2?2:1;
+    var fila=function(n){
+      var f=function(a){return d[a+n]===null||d[a+n]===undefined?'–':esc(d[a+n])};
+      return '<tr><th>Jugador '+n+(fav===n?' (favorito)':'')+'</th><td>'+(esc(d['n'+n])||'–')+'</td><td>'+f('r')+'</td><td>'+f('p')+'</td><td>'+f('o')+'</td></tr>';
+    };
+    div.innerHTML='<h1><img src="assets/logo.svg" alt="" style="width:34px;height:34px;vertical-align:-8px;margin-right:8px">Informe de partido · Over/Under de juegos</h1><p class="fecha">Generado el '+new Date().toLocaleString('es-MX')+'</p>'+
+      '<table class="dp"><tr><th>Circuito</th><th>Superficie</th><th>Mejor de</th><th>Ronda</th><th>Línea de juegos</th><th>Histórico desde</th></tr>'+
+      '<tr><td>'+esc(d.liga)+'</td><td>'+esc(d.sup)+'</td><td>'+esc(d.bo)+' sets</td><td>'+esc(d.ronda||'Todas')+'</td><td>'+esc(d.linea)+'</td><td>'+esc(d.desde)+'</td></tr></table>'+
+      '<table class="dp"><tr><th></th><th>Nombre</th><th>Ranking</th><th>Puntos</th><th>Cuota</th></tr>'+fila(1)+fila(2)+'</table>'+
+      '<p class="nota">Contenido: Predictor, Calculadora, Consulta simple y Segmentos '+esc(d.liga)+', con el mismo desglose que se ve en cada página. Es estadística histórica y no garantiza resultados.</p>';
+    return div;
+  }
+  async function generarInforme(){
+    if(!estado){ toast('Primero captura el partido.'); return }
+    var liga=estado.liga==='WTA'?'wta':'atp';
+    var claves=['predictor','calculadora','consulta',liga];
+    toast('Preparando el informe…',60000);
+    await Promise.all(claves.map(function(k){crearMarco(k); return esperarListo(k)}));
+    claves.forEach(mandar);
+    await dormir(1800);                                   // tiempo para que cada página calcule
+    var res={}; for(var i=0;i<claves.length;i++) res[claves[i]]=await pedirInforme(claves[i]);
+    var cont=document.getElementById('informe'); cont.innerHTML='';
+    cont.appendChild(portada(estado));
+    var titulos={predictor:'Predictor de juegos',calculadora:'Calculadora Over/Under',consulta:'Consulta simple (ATP y WTA)'};
+    titulos[liga]='Consulta por segmentos · '+estado.liga;
+    claves.forEach(function(k){
+      var sec=document.createElement('section'); sec.className='sec';
+      sec.innerHTML='<h2 class="tit">'+esc(titulos[k])+'</h2>';
+      var r=res[k];
+      if(r&&r.html){
+        var host=document.createElement('div'), sr=host.attachShadow({mode:'open'});
+        sr.innerHTML='<style>'+prepararCss(r.css||'')+'</style><style>'+BASE_RPT+'</style><div class="rpt">'+r.html+'</div>';
+        sec.appendChild(host);
+      } else {
+        var p=document.createElement('p'); p.className='nota'; p.textContent=(r&&r.nota)||'Esta página no devolvió resultados.'; sec.appendChild(p);
+      }
+      cont.appendChild(sec);
+    });
+    var tit=document.title; document.title='Informe-tenis-'+estado.liga+'-'+new Date().toISOString().slice(0,10);
+    toast('Elige «Guardar como PDF» en el cuadro de impresión',8000);
+    await dormir(400);
+    window.print();
+    document.title=tit;
+  }
+  // Resultados de los modelos para el registro de apuestas: Predictor (IA), Calculadora y Segmentos del circuito
+  async function recogerModelos(datos){
+    estado=datos;
+    try{ localStorage.setItem(KEY,JSON.stringify(estado)) }catch(x){}
+    var liga=estado.liga==='WTA'?'wta':'atp', claves=['predictor','calculadora',liga];
+    toast('Consultando los modelos…',60000);
+    await Promise.all(claves.map(function(k){crearMarco(k); return esperarListo(k)}));
+    claves.forEach(mandar);
+    await dormir(1800);
+    var out={};
+    for(var i=0;i<claves.length;i++){ var r=await pedirInforme(claves[i],'resumen'); out[claves[i]]=r?r.datos:null }
+    toast('Resultados de los modelos listos');
+    if(marcos.partido&&marcos.partido.contentWindow) marcos.partido.contentWindow.postMessage({tipo:'modelos',datos:{ia:out.predictor,calc:out.calculadora,seg:out[liga]}},'*');
+  }
+
+  window.addEventListener('message',function(e){
+    var m=e.data; if(!m||typeof m!=='object') return;
+    if(m.tipo==='partido'&&m.datos){
+      estado=m.datos;
+      try{ localStorage.setItem(KEY,JSON.stringify(estado)) }catch(x){}
+      for(var k in marcos){ if(k!=='partido') mandar(k) }
+      toast('Partido enviado a todas las páginas');
+    } else if(m.tipo==='pdf'&&m.datos){
+      estado=m.datos;
+      try{ localStorage.setItem(KEY,JSON.stringify(estado)) }catch(x){}
+      generarInforme();
+    } else if(m.tipo==='registro-guardar'&&Array.isArray(m.filas)){
+      registro=m.filas;
+      try{ localStorage.setItem(KEYR,JSON.stringify(registro)) }catch(x){}
+    } else if(m.tipo==='pedir-modelos'&&m.datos){
+      recogerModelos(m.datos);
+    } else if(m.tipo==='listo'){
+      var k2=marcoDe(e.source);
+      if(k2==='partido') e.source.postMessage({tipo:'registro',filas:registro},'*');
+      if(k2){ listos[k2]=true; mandar(k2); (esperas[k2]||[]).forEach(function(f){f()}); esperas[k2]=[] }
+    } else if(m.tipo==='informe-respuesta'||m.tipo==='resumen-respuesta'){
+      var f=respuestas[m.id]; if(f){ delete respuestas[m.id]; f(m) }
+    } else if(m.tipo==='ir'&&m.destino){
+      location.hash='#'+m.destino;
+    }
+  });
+  window.addEventListener('hashchange',ir); ir();
+})();
+</script>
+</body></html>

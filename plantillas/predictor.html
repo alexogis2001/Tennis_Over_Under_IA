@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="../../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Predictor de Juegos ATP y WTA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --panel: #FFFFFF;
+    --panel-2: #F0EEE6;
+    --text: #172119;
+    --muted: #5E6B60;
+    --line: #DEDCD1;
+    --accent: #2F6E4F;
+    --accent-ink: #FFFFFF;
+    --over: #B5533C;
+    --under: #2F6E4F;
+    --shadow: 0 1px 2px rgba(20,30,22,.06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1712;
+      --panel: #162019;
+      --panel-2: #1B261E;
+      --text: #ECF1EC;
+      --muted: #93A398;
+      --line: #29352C;
+      --shadow: 0 1px 2px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1712; --panel: #162019; --panel-2: #1B261E; --text: #ECF1EC;
+    --muted: #93A398; --line: #29352C; --shadow: 0 1px 2px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+  header.top { margin-bottom: 32px; }
+  .kicker { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); letter-spacing: .02em; margin: 0 0 6px; }
+  h1 { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(28px, 4.5vw, 42px); margin: 0 0 10px; line-height: 1.05; }
+  .sub { color: var(--muted); font-size: 15.5px; max-width: 60ch; line-height: 1.55; margin: 0; }
+
+  .court {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .vs-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 640px) { .vs-grid { grid-template-columns: 1fr; } .vs-mark { display:none; } }
+  .vs-mark {
+    font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; color: var(--muted);
+    padding-top: 34px; text-align: center; width: 34px;
+  }
+  .player-col h2 {
+    font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 600;
+    margin: 0 0 14px; color: var(--text);
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); font-size: 14.5px; font-family: inherit;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .match-settings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 4px; padding-top: 22px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .match-settings { grid-template-columns: 1fr; } }
+
+  .go-btn {
+    margin-top: 18px; width: 100%; padding: 14px; border-radius: 10px; border: none;
+    background: var(--accent); color: var(--accent-ink); font-family: 'Oswald', sans-serif;
+    font-size: 16px; font-weight: 600; letter-spacing: .01em; cursor: pointer;
+  }
+  .go-btn:active { transform: translateY(1px); }
+  .go-btn:disabled { opacity: .5; cursor: default; }
+
+  #results { display: none; }
+  #results.show { display: block; animation: rise .35s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .scoreboard {
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1px; background: var(--line);
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 20px;
+  }
+  @media (max-width: 640px) { .scoreboard { grid-template-columns: 1fr; } }
+  .scoreboard > div { background: var(--panel); padding: 20px; }
+  .sb-label { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin: 0 0 6px; }
+  .sb-big { font-family: 'Oswald', sans-serif; font-size: 38px; font-weight: 600; line-height: 1; }
+  .sb-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; }
+  .badge.over { background: color-mix(in srgb, var(--over) 18%, transparent); color: var(--over); }
+  .badge.under { background: color-mix(in srgb, var(--under) 18%, transparent); color: var(--under); }
+
+  .section-title { font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  .match-line { font-size: 13.5px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+  .match-line:last-child { border-bottom: none; }
+  .match-line .m1 { color: var(--muted); }
+  .match-line b { font-weight: 600; }
+  .empty-note { font-size: 13.5px; color: var(--muted); padding: 6px 0; }
+
+  .stat-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row span:first-child { color: var(--muted); }
+  .stat-row span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+
+  .similar-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table.similar { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+  table.similar th { text-align: left; font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  table.similar td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  table.similar tr:last-child td { border-bottom: none; }
+
+  .footer-note { font-size: 12.5px; color: var(--muted); margin-top: 26px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="kicker">PREDICTOR DE JUEGOS &middot; DATASET <span id="kickerLiga">ATP</span></p>
+    <h1>&iquest;Cu&aacute;ntos juegos tendr&aacute; el partido?</h1>
+    <p class="sub">Carga los datos de los dos jugadores: un modelo entrenado con tu dataset estima el total de juegos y la probabilidad de over/under, contrastado con partidos hist&oacute;ricos similares.</p>
+  </header>
+
+  <div class="court">
+    <div class="vs-grid">
+      <div class="player-col">
+        <h2>Jugador 1</h2>
+        <div class="field"><label for="p1name">Nombre (opcional)</label><input id="p1name" type="text" placeholder="Ej. Munar J."></div>
+        <div class="row2">
+          <div class="field"><label for="rank1">Ranking</label><input id="rank1" type="number" min="1" placeholder="Ej. 45"></div>
+          <div class="field"><label for="pts1">Puntos</label><input id="pts1" type="number" min="0" placeholder="Ej. 1200"></div>
+        </div>
+        <div class="field"><label for="odd1">Cuota (odd)</label><input id="odd1" type="number" step="0.01" min="1" placeholder="Ej. 1.85"></div>
+      </div>
+
+      <div class="vs-mark">VS</div>
+
+      <div class="player-col">
+        <h2>Jugador 2</h2>
+        <div class="field"><label for="p2name">Nombre (opcional)</label><input id="p2name" type="text" placeholder="Ej. Hijikata R."></div>
+        <div class="row2">
+          <div class="field"><label for="rank2">Ranking</label><input id="rank2" type="number" min="1" placeholder="Ej. 80"></div>
+          <div class="field"><label for="pts2">Puntos</label><input id="pts2" type="number" min="0" placeholder="Ej. 890"></div>
+        </div>
+        <div class="field"><label for="odd2">Cuota (odd)</label><input id="odd2" type="number" step="0.01" min="1" placeholder="Ej. 2.05"></div>
+      </div>
+    </div>
+
+    <div class="match-settings">
+      <div class="field"><label for="liga">Circuito</label>
+        <select id="liga"><option value="ATP">ATP (hombres)</option><option value="WTA">WTA (mujeres)</option></select>
+      </div>
+      <div class="field"><label for="surface">Superficie</label>
+        <select id="surface">
+          <option value="H">Hard</option>
+          <option value="C">Clay</option>
+          <option value="G">Grass</option>
+          <option value="K">Carpet</option>
+        </select>
+      </div>
+      <div class="field"><label for="bestof">Best of</label>
+        <select id="bestof"><option value="3">3 sets</option><option value="5">5 sets</option></select>
+      </div>
+      <div class="field"><label for="tol">Tolerancia de similitud (%)</label><input id="tol" type="number" value="15" min="5" max="50"></div>
+      <div class="field"><label for="line">Tu l&iacute;nea de juegos (opcional)</label><input id="line" type="number" step="0.5" min="1" placeholder="Ej. 20.5"></div>
+    </div>
+
+    <button class="go-btn" id="calcBtn">Calcular predicci&oacute;n</button>
+  </div>
+
+  <div id="results">
+
+    <div class="scoreboard">
+      <div>
+        <p class="sb-label">TOTAL ESPERADO</p>
+        <div class="sb-big" id="rTotal">&mdash;</div>
+        <p class="sb-sub" id="rRango">rango &mdash;</p>
+      </div>
+      <div>
+        <p class="sb-label">RECOMENDACI&Oacute;N</p>
+        <div id="rBadge"><span class="badge under">&mdash;</span></div>
+        <p class="sb-sub" id="rLinea">l&iacute;nea &mdash;</p>
+      </div>
+      <div>
+        <p class="sb-label">MUESTRA</p>
+        <div class="sb-big" id="rN">&mdash;</div>
+        <p class="sb-sub" id="rFuente">partidos similares</p>
+      </div>
+    </div>
+
+    <div class="court">
+      <p class="section-title">An&aacute;lisis contra la l&iacute;nea</p>
+      <div id="lineAnalysis"></div>
+    </div>
+
+    <div class="court">
+      <p class="section-title">Distribuci&oacute;n m&aacute;s repetida (partidos similares)</p>
+      <div id="rModa" class="stat-row"><span>&mdash;</span><span>&mdash;</span></div>
+    </div>
+
+    <div class="court two-col">
+      <div>
+        <p class="section-title">&Uacute;ltimos partidos &mdash; Jugador 1</p>
+        <div id="lastP1"></div>
+      </div>
+      <div>
+        <p class="section-title">&Uacute;ltimos partidos &mdash; Jugador 2</p>
+        <div id="lastP2"></div>
+      </div>
+    </div>
+
+    <div class="court">
+      <p class="section-title">Historial H2H</p>
+      <div id="h2h"></div>
+    </div>
+
+    <div class="court two-col">
+      <div>
+        <p class="section-title">An&aacute;lisis &mdash; Jugador 1</p>
+        <div id="analysisP1"></div>
+      </div>
+      <div>
+        <p class="section-title">An&aacute;lisis &mdash; Jugador 2</p>
+        <div id="analysisP2"></div>
+      </div>
+    </div>
+
+    <div class="court">
+      <p class="section-title">Detalle de partidos similares</p>
+      <div class="similar-table-wrap">
+        <table class="similar">
+          <thead><tr><th>Fecha</th><th>Jugador 1</th><th>Jugador 2</th><th>Odds</th><th>Score</th><th>Juegos</th></tr></thead>
+          <tbody id="similarBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="footer-note">Modelo de gradient boosting entrenado con partidos <span id="footLiga">ATP</span> <span id="footRango"></span> (Surface, Best of, Ranking, Puntos y Cuotas). Validado con datos posteriores a 2023: error medio de ~5 juegos en Best of 3, porque el total de juegos tiene mucha variaci&oacute;n natural. La ventaja real aparece solo cuando la confianza es media o alta. No es asesor&iacute;a de apuestas ni garant&iacute;a de resultado.</p>
+  </div>
+
+</div>
+
+<script>
+const DATA_ALL = __DATA_JSON__;
+const MODEL_ALL = __MODEL_JSON__;
+let DATA = DATA_ALL.ATP;
+let MODEL = MODEL_ALL.ATP;
+function buildFeatures(sf, bo, r1, r2, pt1, pt2, o1, o2) {
+  const p1 = 1 / o1, p2 = 1 / o2, pn1 = p1 / (p1 + p2), fav = pn1 >= 0.5;
+  return {
+    bo: bo, favp: Math.max(pn1, 1 - pn1),
+    rk_fav: fav ? r1 : r2, rk_dog: fav ? r2 : r1,
+    pt_fav: fav ? pt1 : pt2, pt_dog: fav ? pt2 : pt1,
+    o_fav: fav ? o1 : o2, o_dog: fav ? o2 : o1,
+    over: p1 + p2,
+    lrk_gap: Math.abs(Math.log(r1) - Math.log(r2)),
+    lrk_min: Math.log(Math.min(r1, r2)),
+    lpt_gap: Math.abs(Math.log(pt1) - Math.log(pt2)),
+    s_H: sf === 'H' ? 1 : 0, s_C: sf === 'C' ? 1 : 0, s_G: sf === 'G' ? 1 : 0, s_K: sf === 'K' ? 1 : 0
+  };
+}
+function modelPredict(sf, bo, r1, r2, pt1, pt2, o1, o2) {
+  const f = buildFeatures(sf, bo, r1, r2, pt1, pt2, o1, o2);
+  const x = MODEL.cols.map(c => f[c]);
+  let s = MODEL.init;
+  for (const t of MODEL.trees) {
+    let n = 0;
+    while (t.l[n] !== -1) n = x[t.f[n]] <= t.t[n] ? t.l[n] : t.r[n];
+    s += MODEL.lr * t.v[n];
+  }
+  return s;
+}
+function residKey(sf, bo) { return sf + bo; }
+function probOver(pred, sf, bo, line) {
+  const res = MODEL.res[residKey(sf, bo)];
+  let c = 0;
+  for (const e of res) if (pred + e > line) c++;
+  return c / res.length;
+}
+function probUnder(pred, sf, bo, line) {
+  const res = MODEL.res[residKey(sf, bo)];
+  let c = 0;
+  for (const e of res) if (pred + e < line) c++;
+  return c / res.length;
+}
+function predQuantile(pred, sf, bo, q) {
+  const res = MODEL.res[residKey(sf, bo)];
+  return pred + quantile(res, q);
+}
+
+// indices: 0 Date,1 Surface,2 BestOf,3 Player1,4 Player2,5 Rank1,6 Rank2,7 Pts1,8 Pts2,9 Odd1,10 Odd2,11 Score,12 TotalGames
+const SURFACE_NAMES = {H:'Hard', C:'Clay', G:'Grass', K:'Carpet'};
+
+function closeVal(a, b, tol) { return Math.abs(a - b) <= tol * Math.max(a, b, 1); }
+
+function findSimilar(rank1, rank2, pts1, pts2, odd1, odd2, surface, bestOf, tolPct) {
+  const tol = tolPct / 100;
+  const out = [];
+  for (const r of DATA) {
+    if (r[1] !== surface || r[2] !== bestOf) continue;
+    if (r[5] <= 0 || r[6] <= 0 || r[9] <= 0 || r[10] <= 0) continue;
+    const direct = closeVal(r[5], rank1, tol) && closeVal(r[6], rank2, tol) &&
+                   closeVal(r[7], pts1, tol) && closeVal(r[8], pts2, tol) &&
+                   closeVal(r[9], odd1, tol) && closeVal(r[10], odd2, tol);
+    const swapped = closeVal(r[5], rank2, tol) && closeVal(r[6], rank1, tol) &&
+                     closeVal(r[7], pts2, tol) && closeVal(r[8], pts1, tol) &&
+                     closeVal(r[9], odd2, tol) && closeVal(r[10], odd1, tol);
+    if (direct || swapped) out.push(r);
+  }
+  return out;
+}
+
+function quantile(arr, q) {
+  const s = [...arr].sort((a, b) => a - b);
+  const pos = (s.length - 1) * q, base = Math.floor(pos), rest = pos - base;
+  return s[base + 1] !== undefined ? s[base] + rest * (s[base + 1] - s[base]) : s[base];
+}
+
+function mode(arr) {
+  const counts = {};
+  let best = null, bestC = 0;
+  for (const v of arr) { counts[v] = (counts[v] || 0) + 1; if (counts[v] > bestC) { bestC = counts[v]; best = v; } }
+  return [best, bestC];
+}
+
+function findByName(name) {
+  const n = name.trim().toLowerCase();
+  if (!n) return [];
+  return DATA.filter(r => r[3].toLowerCase() === n || r[4].toLowerCase() === n);
+}
+
+function getLast(name, surface, bestOf, n = 5) {
+  const matches = findByName(name).filter(r => r[1] === surface && r[2] === bestOf)
+    .sort((a, b) => a[0] < b[0] ? -1 : 1);
+  return matches.slice(-n);
+}
+
+function scoreFor(row, name) {
+  // El score del dataset esta desde la perspectiva del ganador; si el jugador perdio, se invierte cada set.
+  if (row[3].toLowerCase() === name.trim().toLowerCase()) return row[11];
+  return String(row[11]).split(' ').map(s => {
+    const m = s.match(/^(\d+)-(\d+)(\(\d+\))?$/);
+    return m ? `${m[2]}-${m[1]}${m[3] || ''}` : s;
+  }).join(' ');
+}
+
+function getH2H(name1, name2) {
+  const n1 = name1.trim().toLowerCase(), n2 = name2.trim().toLowerCase();
+  if (!n1 || !n2) return [];
+  return DATA.filter(r => {
+    const a = r[3].toLowerCase(), b = r[4].toLowerCase();
+    return (a === n1 && b === n2) || (a === n2 && b === n1);
+  }).sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
+
+function playerAnalysis(name, surface, bestOf) {
+  const all = findByName(name);
+  if (all.length === 0) return null;
+  const matches = all.filter(r => r[1] === surface && r[2] === bestOf);
+  if (matches.length === 0) return { total: 0, totalAll: all.length, avg: null, maxRow: null, minRow: null };
+  const games = matches.map(r => r[12]);
+  const avg = games.reduce((a, b) => a + b, 0) / games.length;
+  let maxRow = matches[0], minRow = matches[0];
+  for (const r of matches) { if (r[12] > maxRow[12]) maxRow = r; if (r[12] < minRow[12]) minRow = r; }
+  return { total: matches.length, totalAll: all.length, avg, maxRow, minRow };
+}
+
+function rivalOf(row, name) {
+  const n = name.trim().toLowerCase();
+  return row[3].toLowerCase() === n ? row[4] : row[3];
+}
+
+function renderLast(elId, rows, playerName, surface, bestOf) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  if (!playerName.trim()) { el.innerHTML = '<p class="empty-note">Sin nombre de jugador ingresado.</p>'; return; }
+  if (rows.length === 0) { el.innerHTML = `<p class="empty-note">Sin partidos en ${SURFACE_NAMES[surface]} \u00b7 Best of ${bestOf} en el dataset.</p>`; return; }
+  rows.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'match-line';
+    div.innerHTML = `<span class="m1">${r[0]}</span> vs <b>${rivalOf(r, playerName)}</b> &middot; ${SURFACE_NAMES[r[1]]} &middot; ${scoreFor(r, playerName)} &middot; Juegos: <b>${r[12]}</b>`;
+    el.appendChild(div);
+  });
+}
+
+function renderH2H(rows, n1, n2) {
+  const el = document.getElementById('h2h');
+  el.innerHTML = '';
+  if (!n1.trim() || !n2.trim()) { el.innerHTML = '<p class="empty-note">Ingresa ambos nombres para ver el historial directo.</p>'; return; }
+  const head = document.createElement('p');
+  head.className = 'empty-note';
+  head.textContent = `Partidos encontrados: ${rows.length}`;
+  el.appendChild(head);
+  rows.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'match-line';
+    div.innerHTML = `<span class="m1">${r[0]}</span> &middot; ${r[3]} vs ${r[4]} &middot; ${r[11]} &middot; Juegos: <b>${r[12]}</b>`;
+    el.appendChild(div);
+  });
+}
+
+function renderAnalysis(elId, analysis, surface, bestOf) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  if (!analysis) { el.innerHTML = '<p class="empty-note">Sin datos suficientes en el dataset.</p>'; return; }
+  const surfLabel = `${SURFACE_NAMES[surface]} · Best of ${bestOf}`;
+  if (analysis.total === 0) {
+    el.innerHTML = `<p class="empty-note">Sin partidos en ${surfLabel} (tiene ${analysis.totalAll} partidos en otras superficies/formatos).</p>`;
+    return;
+  }
+  const rows = [
+    ['Partidos jugados', `${analysis.total} en ${surfLabel}`],
+    ['Promedio de juegos', analysis.avg.toFixed(2)],
+    ['Máximo', `${analysis.maxRow[0]} · ${analysis.maxRow[11]} · ${analysis.maxRow[12]} juegos`],
+    ['Mínimo', `${analysis.minRow[0]} · ${analysis.minRow[11]} · ${analysis.minRow[12]} juegos`],
+  ];
+  rows.forEach(([label, val]) => {
+    const div = document.createElement('div');
+    div.className = 'stat-row';
+    div.innerHTML = `<span>${label}</span><span>${val}</span>`;
+    el.appendChild(div);
+  });
+}
+
+document.getElementById('calcBtn').addEventListener('click', () => {
+  const p1name = document.getElementById('p1name').value;
+  const p2name = document.getElementById('p2name').value;
+  const rank1 = parseFloat(document.getElementById('rank1').value);
+  const rank2 = parseFloat(document.getElementById('rank2').value);
+  const pts1 = parseFloat(document.getElementById('pts1').value);
+  const pts2 = parseFloat(document.getElementById('pts2').value);
+  const odd1 = parseFloat(document.getElementById('odd1').value);
+  const odd2 = parseFloat(document.getElementById('odd2').value);
+  const surface = document.getElementById('surface').value;
+  const bestOf = parseInt(document.getElementById('bestof').value, 10);
+  const tol = parseFloat(document.getElementById('tol').value) || 15;
+
+  if ([rank1, rank2, pts1, pts2, odd1, odd2].some(v => isNaN(v) || v <= 0)) {
+    alert('Completa Ranking, Puntos y Cuota de ambos jugadores con valores mayores a 0.');
+    return;
+  }
+
+  let similar = findSimilar(rank1, rank2, pts1, pts2, odd1, odd2, surface, bestOf, tol);
+  const sameGroup = DATA.filter(r => r[1] === surface && r[2] === bestOf && r[5] > 0 && r[6] > 0 && r[9] > 0 && r[10] > 0);
+
+  const modelPred = modelPredict(surface, bestOf, rank1, rank2, pts1, pts2, odd1, odd2);
+  const totalEsperado = modelPred;
+  const rangoBajo = predQuantile(modelPred, surface, bestOf, 0.10);
+  const rangoAlto = predQuantile(modelPred, surface, bestOf, 0.90);
+  const fuente = `modelo entrenado + contraste con ${similar.length} similares`;
+
+  const userLine = parseFloat(document.getElementById('line').value);
+  const customLine = !isNaN(userLine) && userLine > 0;
+  const linea = customLine ? userLine : Math.round(totalEsperado * 2) / 2;
+
+  const pOver = probOver(modelPred, surface, bestOf, linea);
+  const pUnder = probUnder(modelPred, surface, bestOf, linea);
+  const recomendacion = pOver >= pUnder ? 'OVER' : 'UNDER';
+  const pRec = Math.max(pOver, pUnder);
+  window.__ultimo = { total: totalEsperado, over: pOver, under: pUnder, linea };
+  const dev = Math.abs(pOver - pUnder) / 2;
+  const conf = dev >= 0.15 ? 'ALTA' : (dev >= 0.10 ? 'MEDIA' : 'BAJA');
+
+  const poolForReco = similar.length >= 8 ? similar : sameGroup;
+  const poolGames = poolForReco.map(r => r[12]);
+  const avgPool = poolGames.reduce((a, b) => a + b, 0) / poolGames.length;
+  const nOver = poolGames.filter(g => g > linea).length;
+  const nUnder = poolGames.filter(g => g < linea).length;
+  const pctOver = nOver / poolGames.length * 100;
+  const pctUnder = nUnder / poolGames.length * 100;
+
+  const la = document.getElementById('lineAnalysis');
+  la.innerHTML = '';
+  const laRows = [
+    [customLine ? 'Tu línea' : 'Línea de referencia (modelo)', linea.toFixed(1)],
+    ['Superficie / Best of usados', `${SURFACE_NAMES[surface]} · Best of ${bestOf}`],
+    ['Modelo: probabilidad de OVER', `${(pOver * 100).toFixed(1)}%`],
+    ['Modelo: probabilidad de UNDER', `${(pUnder * 100).toFixed(1)}%`],
+    ['Confianza de la señal', `${conf} (${conf === 'ALTA' ? 'en pruebas históricas acertó ~75%' : conf === 'MEDIA' ? 'en pruebas históricas acertó ~69%' : 'cerca de 50/50: casi no hay ventaja'})`],
+    ['Contraste: similares en Over', `${nOver} de ${poolGames.length} · ${pctOver.toFixed(1)}%`],
+    ['Contraste: similares en Under', `${nUnder} de ${poolGames.length} · ${pctUnder.toFixed(1)}%`],
+    ['Promedio de similares vs línea', `${avgPool.toFixed(2)} vs ${linea.toFixed(1)} (${avgPool - linea >= 0 ? '+' : ''}${(avgPool - linea).toFixed(2)})`],
+  ];
+  laRows.forEach(([label, val]) => {
+    const div = document.createElement('div');
+    div.className = 'stat-row';
+    div.innerHTML = `<span>${label}</span><span>${val}</span>`;
+    la.appendChild(div);
+  });
+
+  document.getElementById('rTotal').textContent = totalEsperado.toFixed(2);
+  document.getElementById('rRango').textContent = `rango ${rangoBajo.toFixed(1)} – ${rangoAlto.toFixed(1)}`;
+  document.getElementById('rN').textContent = similar.length;
+  document.getElementById('rFuente').textContent = fuente;
+  document.getElementById('rLinea').textContent = `vs línea ${linea.toFixed(1)} · ${(pRec * 100).toFixed(0)}% · confianza ${conf}`;
+  document.getElementById('rBadge').innerHTML = `<span class="badge ${recomendacion === 'OVER' ? 'over' : 'under'}">${recomendacion}</span>`;
+
+  const modaEl = document.getElementById('rModa');
+  if (similar.length > 0) {
+    const [modaVal, modaFreq] = mode(similar.map(r => r[12]));
+    modaEl.innerHTML = `<span>Valor más repetido entre similares</span><span>${modaVal} juegos (${modaFreq} de ${similar.length} partidos)</span>`;
+  } else {
+    modaEl.innerHTML = `<span>Sin partidos similares directos</span><span>usando promedio general del grupo</span>`;
+  }
+
+  renderLast('lastP1', getLast(p1name, surface, bestOf, 5), p1name, surface, bestOf);
+  renderLast('lastP2', getLast(p2name, surface, bestOf, 5), p2name, surface, bestOf);
+  renderH2H(getH2H(p1name, p2name), p1name, p2name);
+  renderAnalysis('analysisP1', playerAnalysis(p1name, surface, bestOf), surface, bestOf);
+  renderAnalysis('analysisP2', playerAnalysis(p2name, surface, bestOf), surface, bestOf);
+
+  const tbody = document.getElementById('similarBody');
+  tbody.innerHTML = '';
+  const sortedSimilar = similar.slice().sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 25);
+  if (sortedSimilar.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No se encontraron partidos similares con esta tolerancia.</td></tr>';
+  } else {
+    sortedSimilar.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r[0]}</td><td>${r[3]} (R${r[5]})</td><td>${r[4]} (R${r[6]})</td><td>${r[9].toFixed(2)} / ${r[10].toFixed(2)}</td><td>${r[11]}</td><td>${r[12]}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ---- Circuito (ATP / WTA): cambia datos, modelo y opciones ----
+const EJ = { ATP: ['Munar J.', 'Hijikata R.'], WTA: ['Swiatek I.', 'Gauff C.'] };
+function setLiga() {
+  const l = document.getElementById('liga').value;
+  DATA = DATA_ALL[l]; MODEL = MODEL_ALL[l];
+  document.getElementById('kickerLiga').textContent = l;
+  document.getElementById('footLiga').textContent = l;
+  let mn = '9999', mx = '0000';
+  for (const r of DATA) { if (r[0] < mn) mn = r[0]; if (r[0] > mx) mx = r[0]; }
+  document.getElementById('footRango').textContent = mn.slice(0, 4) + '\u2013' + mx.slice(0, 4);
+  const bos = [...new Set(DATA.map(r => r[2]))].sort();
+  document.getElementById('bestof').innerHTML = bos.map(b => `<option value="${b}">${b} sets</option>`).join('');
+  document.getElementById('p1name').placeholder = 'Ej. ' + EJ[l][0];
+  document.getElementById('p2name').placeholder = 'Ej. ' + EJ[l][1];
+  document.getElementById('results').classList.remove('show');
+}
+document.getElementById('liga').addEventListener('change', setLiga);
+setLiga();
+
+// ---- Recibe el partido capturado en la página "Partido" ----
+function aplicarPartido(d) {
+  const g = id => document.getElementById(id);
+  if (d.liga && g('liga').value !== d.liga) { g('liga').value = d.liga; setLiga(); }
+  const SF = { Hard: 'H', Clay: 'C', Grass: 'G', Carpet: 'K' };
+  if (SF[d.sup]) g('surface').value = SF[d.sup];
+  if ([...g('bestof').options].some(o => o.value === String(d.bo))) g('bestof').value = d.bo;
+  g('p1name').value = d.n1 || ''; g('p2name').value = d.n2 || '';
+  const campos = { line: 'linea', odd1: 'o1', odd2: 'o2', rank1: 'r1', rank2: 'r2', pts1: 'p1', pts2: 'p2' };
+  let completo = true;
+  for (const id in campos) { const v = d[campos[id]]; if (v === null || v === undefined || v === '') completo = false; else g(id).value = v; }
+  if (completo) g('calcBtn').click();
+}
+window.addEventListener('message', e => { const m = e.data; if (m && m.tipo === 'partido' && m.datos) aplicarPartido(m.datos); });
+// ---- Resumen para el registro de apuestas ----
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.tipo==='resumen')window.parent.postMessage({tipo:'resumen-respuesta',id:m.id,datos:window.__ultimo||null},'*')});
+// ---- Informe PDF: entrega al sitio principal el desglose tal como se ve ----
+function construirInforme() {
+  const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const r = document.getElementById('results');
+  if (!r.classList.contains('show')) return { css, html: '', nota: 'Sin resultados: faltan datos (ranking, puntos, cuotas y línea).' };
+  return { css, html: r.outerHTML };
+}
+window.addEventListener('message', e => { const m = e.data; if (m && m.tipo === 'informe') window.parent.postMessage({ tipo: 'informe-respuesta', id: m.id, ...construirInforme() }, '*'); });
+if (window.parent !== window) window.parent.postMessage({ tipo: 'listo' }, '*');
+</script>
+</body>
+</html>

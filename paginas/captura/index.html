@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="../../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partido · captura única</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--acc:#1d5fa8;--ok:#1f8a4c;--bad:#c0392b;--in:#f7f9fb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#17222d;--ink:#e8eef4;--mute:#93a3b3;--line:#2b3947;--acc:#60a5fa;--ok:#4cc27f;--bad:#ff7b6b;--in:#0f1720}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.35rem;margin:0 0 4px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vs h3{margin:0 0 8px;font-size:.95rem;color:var(--acc)}
+label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:7px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.f{margin-bottom:10px}.vs .f:last-child{margin-bottom:0}
+.chk{display:flex;gap:16px;flex-wrap:wrap}
+.chk label{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--ink);margin:0}
+.chk input{width:auto}
+.hint{font-size:.8rem;color:var(--mute);margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:hover{filter:brightness(1.06)}
+.err{color:var(--bad);font-size:.85rem;margin-top:8px;min-height:1em}
+#ok{display:none}
+#ok.on{display:block;border-color:var(--ok)}
+#ok b{color:var(--ok)}
+.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.go button{padding:6px 12px;font-size:.88rem}
+details.ms{position:relative}
+details.ms summary{list-style:none;cursor:pointer;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--in);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.ms summary::-webkit-details-marker{display:none}
+details.ms summary::after{content:"▾";float:right;color:var(--mute)}
+details.ms[open] summary{border-color:var(--acc)}
+.ml{position:absolute;z-index:5;left:0;right:0;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:7px;margin-top:4px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ml label{display:flex;align-items:center;gap:8px;padding:4px 6px;margin:0;font-size:.88rem;color:var(--ink);border-radius:5px;cursor:pointer}
+.ml label:hover{background:var(--in)}
+.ml input{width:auto}
+@media(max-width:520px){.vs{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:8px 14px}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi b{display:block;font-size:1.25rem}.kpi span{font-size:.78rem;color:var(--mute)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+textarea{width:100%;padding:8px 10px;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:7px;min-height:56px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:10px 12px 4px}
+legend{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:0 6px}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table.reg{border-collapse:collapse;font-size:.82rem;white-space:nowrap}
+table.reg th,table.reg td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left}
+table.reg th{position:sticky;top:0;background:var(--card);z-index:1;font-weight:600}
+table.reg tr.Ganada td{background:rgba(31,138,76,.12)}
+table.reg tr.Perdida td{background:rgba(192,57,43,.12)}
+table.reg tr.Push td{background:rgba(150,150,150,.14)}
+table.reg td.coment{white-space:normal;min-width:180px}
+table.reg td button{padding:3px 8px;font-size:.78rem;margin-right:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar select{width:auto}
+.estado{font-size:.85rem;color:var(--mute);min-height:1.2em}
+</style></head><body><main>
+<h1>Partido · captura única</h1>
+<p class="sub">Escribe aquí los datos una sola vez. Al enviarlos, el Predictor, la Calculadora, la Consulta simple y los Segmentos se llenan y calculan solos: solo cambia de apartado para ver el desglose.</p>
+
+<div class="tabs" role="tablist"><button type="button" class="on" data-tab="vPartido">Datos del partido</button><button type="button" data-tab="vRegistro">Registro de apuestas</button></div>
+<div id="vPartido">
+<form id="f" class="card" autocomplete="off" onsubmit="return false">
+  <h2>Partido</h2>
+  <div class="grid">
+    <div><label for="liga">Circuito</label><select id="liga"><option value="ATP">ATP (hombres)</option><option value="WTA">WTA (mujeres)</option></select></div>
+    <div><label for="sup">Superficie</label><select id="sup"><option value="Hard">Hard</option><option value="Clay">Clay</option><option value="Grass">Grass</option><option value="Carpet">Carpet</option></select></div>
+    <div><label for="bo">Mejor de</label><select id="bo"><option value="3">3 sets</option><option value="5">5 sets</option></select></div>
+    <div><label for="ronda">Ronda (opcional)</label><select id="ronda"><option value="">Todas</option><option value="1R">1ª ronda</option><option value="2R">2ª ronda</option><option value="3R">3ª ronda</option><option value="4R">4ª ronda</option><option value="RR">Round Robin</option><option value="QF">Cuartos</option><option value="SF">Semifinal</option><option value="F">Final</option></select></div>
+  </div>
+
+  <div class="vs">
+    <div><h3>Jugador 1</h3>
+      <div class="f"><label for="n1">Nombre (opcional, como en la base: Munar J.)</label><input id="n1" type="text"></div>
+      <div class="f"><label for="r1">Ranking</label><input id="r1" type="number" min="1" step="1" inputmode="numeric"></div>
+      <div class="f"><label for="p1">Puntos</label><input id="p1" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="f"><label for="o1">Cuota</label><input id="o1" type="number" min="1.01" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div><h3>Jugador 2</h3>
+      <div class="f"><label for="n2">Nombre (opcional)</label><input id="n2" type="text"></div>
+      <div class="f"><label for="r2">Ranking</label><input id="r2" type="number" min="1" step="1" inputmode="numeric"></div>
+      <div class="f"><label for="p2">Puntos</label><input id="p2" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="f"><label for="o2">Cuota</label><input id="o2" type="number" min="1.01" step="0.01" inputmode="decimal"></div>
+    </div>
+  </div>
+  <p class="hint">El favorito es el jugador con la cuota más baja (si no hay cuotas, el de mejor ranking); las consultas lo usan como "favorito / J1".</p>
+
+  <h2 style="margin-top:18px">Consulta</h2>
+  <div class="grid">
+    <div><label for="linea">Línea de juegos (casa)</label><input id="linea" type="number" step="0.5" value="22.5" inputmode="decimal"></div>
+    <div><label for="desde">Histórico desde el año</label><input id="desde" type="number" min="2000" max="2026" value="2015"></div>
+  </div>
+
+  <h2 style="margin-top:18px">Segmentos de partidos parecidos</h2>
+  <div class="chk"><label><input type="checkbox" id="parecidos" checked> Buscar partidos parecidos: llenar los segmentos con los datos del partido</label></div>
+  <p class="hint" style="margin-bottom:10px">J1 = favorito (menor cuota), J2 = rival. Sin selección = todos. Puedes cambiar o agregar rangos a mano; si vuelves a escribir un dato, se recalculan. Se envían a Segmentos ATP / WTA (según el circuito elegido).</p>
+  <div class="grid" id="seg"></div>
+  <div style="margin-top:10px"><button id="limpiarSeg" type="button">Limpiar segmentos</button></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="row"><button class="p" id="enviar" type="button">Enviar a todas las páginas</button><button id="swap" type="button">Intercambiar J1 ↔ J2</button><button id="limpiar" type="button">Limpiar</button><button id="pdf" type="button">⬇ Descargar informe en PDF</button></div>
+  <p class="hint">El informe reúne el desglose de Predictor, Calculadora, Consulta simple y Segmentos del circuito elegido. Se abre el cuadro de impresión: elige «Guardar como PDF».</p>
+</form>
+
+<section class="card" id="ok" aria-live="polite">
+  <b>✓ Enviado.</b> <span id="okTxt"></span>
+  <div class="go">
+    <button data-ir="predictor">Predictor</button><button data-ir="calculadora">Calculadora</button><button data-ir="consulta">Consulta simple</button><button data-ir="atp">Segmentos ATP</button><button data-ir="wta">Segmentos WTA</button>
+  </div>
+</section>
+</div>
+
+<div id="vRegistro" hidden>
+  <section class="card"><h2>Resumen</h2>
+    <div class="bar"><label style="margin:0">Mes</label><select id="fMes"><option value="">Todos</option></select>
+      <label style="margin:0">Resultado</label><select id="fRes"><option value="">Todos</option><option>Ganada</option><option>Perdida</option><option>Push</option><option>Pendiente</option></select></div>
+    <div class="kpis" id="kpis"></div>
+    <p class="hint" id="kpiModelos"></p>
+  </section>
+
+  <form class="card" id="fReg" autocomplete="off" onsubmit="return false">
+    <h2 id="tituloReg">Nueva apuesta</h2>
+    <fieldset><legend>Partido</legend>
+      <div class="g3">
+        <div><label for="a_fecha">Fecha de la apuesta</label><input id="a_fecha" type="date"></div>
+        <div style="grid-column:span 2"><label for="a_apuesta">Apuesta (partido)</label><input id="a_apuesta" type="text" placeholder="Ej. Munar J. vs Hijikata R."></div>
+        <div><label for="a_sup">Superficie</label><select id="a_sup"><option>Hard</option><option>Clay</option><option>Grass</option><option>Carpet</option></select></div>
+        <div><label for="a_bo">Best Of</label><select id="a_bo"><option>3</option><option>5</option></select></div>
+        <div><label for="a_odd1">Odd 1</label><input id="a_odd1" type="number" step="0.01" min="1.01" inputmode="decimal"></div>
+        <div><label for="a_odd2">Odd 2</label><input id="a_odd2" type="number" step="0.01" min="1.01" inputmode="decimal"></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Líneas de la casa</legend>
+      <div class="g3">
+        <div><label for="a_ovL">Total de juegos 1 (Over)</label><input id="a_ovL" type="number" step="0.5" inputmode="decimal"></div>
+        <div><label for="a_ovM">Momio 1</label><input id="a_ovM" type="number" step="0.01" min="1.01" inputmode="decimal"></div>
+        <div><label for="a_unL">Total de juegos 2 (Under)</label><input id="a_unL" type="number" step="0.5" inputmode="decimal"></div>
+        <div><label for="a_unM">Momio 2</label><input id="a_unM" type="number" step="0.01" min="1.01" inputmode="decimal"></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Mi apuesta</legend>
+      <div class="g3">
+        <div><label for="a_lado">Apuesto a</label><select id="a_lado"><option>Over</option><option>Under</option></select></div>
+        <div><label for="a_monto">Monto de apuesta ($)</label><input id="a_monto" type="number" step="0.01" min="0" inputmode="decimal"></div>
+        <div><label for="a_juegos">Total de juegos real (al terminar)</label><input id="a_juegos" type="number" step="1" min="0" inputmode="numeric"></div>
+        <div><label for="a_marcador">Marcador (opcional)</label><input id="a_marcador" type="text" placeholder="6-4 3-6 7-5"></div>
+      </div>
+      <p class="hint" style="margin:0 0 10px">Total y momio selectos salen de la línea que elijas arriba. Ganancia posible = monto × (momio − 1). Déjalo sin resultado para que quede «Pendiente».</p>
+    </fieldset>
+    <fieldset><legend>Modelos</legend>
+      <div class="g3">
+        <div><label for="a_ia">Total esperado · Modelo IA (Predictor)</label><input id="a_ia" type="number" step="0.01" inputmode="decimal"></div>
+        <div><label for="a_calcO">Calculadora · Over %</label><input id="a_calcO" type="number" step="0.1" inputmode="decimal"></div>
+        <div><label for="a_calcU">Calculadora · Under %</label><input id="a_calcU" type="number" step="0.1" inputmode="decimal"></div>
+        <div><label for="a_segO">Segmentos · Over %</label><input id="a_segO" type="number" step="0.1" inputmode="decimal"></div>
+        <div><label for="a_segU">Segmentos · Under %</label><input id="a_segU" type="number" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="row" style="margin-bottom:10px"><button type="button" id="traer">Traer del partido y de los modelos</button><span class="estado" id="estadoTraer"></span></div>
+    </fieldset>
+    <div class="f"><label for="a_coment">Comentarios</label><textarea id="a_coment"></textarea></div>
+    <div class="err" id="errReg" role="alert"></div>
+    <div class="row"><button class="p" id="guardarReg" type="button">Guardar apuesta</button><button id="cancelarReg" type="button">Limpiar formulario</button></div>
+  </form>
+
+  <section class="card"><h2>Registro</h2>
+    <div class="bar">
+      <button type="button" id="csv">Descargar CSV (Excel)</button><button type="button" id="copiar">Copiar para Excel</button>
+      <button type="button" id="resp">Respaldo (.json)</button><button type="button" id="cargar">Cargar respaldo</button><input type="file" id="archivo" accept=".json,application/json" hidden>
+      <span class="estado" id="estadoReg"></span>
+    </div>
+    <div class="tw"><table class="reg" id="tabla"></table></div>
+    <p class="hint">Se guarda en este navegador (en el sitio principal). Para no perderlo, descarga el CSV o el respaldo de vez en cuando.</p>
+  </section>
+</div>
+</main>
+<script src="segmentos_atp.js"></script>
+<script src="segmentos_wta.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var FILTROS=[[0,'Ranking J1 (favorito)'],[1,'Ranking J2 (rival)'],[3,'Puntos J1'],[4,'Puntos J2'],[6,'Cuota J1'],[7,'Cuota J2']];
+  var SEL={};   // índice de filtro -> Set de segmentos elegidos
+  var DEF_LINEA={ATP:22.5,WTA:20.5}, lineaTocada=false;
+
+  function num(id){var v=$(id).value.replace(',','.').trim(); if(v==='')return null; var n=Number(v); return isFinite(n)?n:NaN}
+
+  function ajustarLiga(){
+    construirSeg();
+    var wta=$('liga').value==='WTA';
+    var bo=$('bo'); bo.innerHTML='<option value="3">3 sets</option>'+(wta?'':'<option value="5">5 sets</option>');
+    if(!lineaTocada) $('linea').value=DEF_LINEA[$('liga').value];
+  }
+  $('liga').addEventListener('change',function(){ajustarLiga();autoSeg()});
+  ['r1','r2','p1','p2','o1','o2'].forEach(function(k){$(k).addEventListener('input',autoSeg)});
+  $('parecidos').addEventListener('change',autoSeg);
+  $('limpiarSeg').addEventListener('click',function(){FILTROS.forEach(function(f){SEL[f[0]]=new Set()});pintarSeg()});
+  $('linea').addEventListener('input',function(){lineaTocada=true});
+
+  // Segmento al que pertenece un valor: las etiquetas vienen ordenadas ("Top 10", "101–150", "Más de 2000"...)
+  function binIdx(labels,v){
+    for(var k=0;k<labels.length;k++){var L=labels[k]; if(L==='Sin dato') continue;
+      var n=(L.replace(/,/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number);
+      var hi=L.indexOf('Más')===0?Infinity:(L.indexOf('Top')===0?n[0]:n[n.length-1]);
+      if(v<=hi) return k}
+    return -1}
+  function opciones(i){ var s=(window.SEGMENTOS||{})[$('liga').value]; return s?s[String(i)]:[] }
+
+  function resumenSeg(i){
+    var s=SEL[i], o=opciones(i), el=$('sm'+i);
+    el.textContent=!s.size?'Todos':(s.size===1?o[[...s][0]]:s.size+' seleccionados');
+  }
+  function construirSeg(){
+    SEL={}; FILTROS.forEach(function(f){SEL[f[0]]=new Set()});
+    $('seg').innerHTML=FILTROS.map(function(f){
+      var o=opciones(f[0]);
+      return '<div><label>'+f[1]+'</label><details class="ms"><summary id="sm'+f[0]+'">Todos</summary><div class="ml">'+
+        o.map(function(x,k){return '<label><input type="checkbox" data-f="'+f[0]+'" data-k="'+k+'">'+x+'</label>'}).join('')+'</div></details></div>'}).join('');
+    document.querySelectorAll('#seg .ml input').forEach(function(c){c.addEventListener('change',function(){
+      var f=+c.dataset.f,k=+c.dataset.k; if(c.checked) SEL[f].add(k); else SEL[f].delete(k); resumenSeg(f)})});
+  }
+  function pintarSeg(){
+    document.querySelectorAll('#seg .ml input').forEach(function(c){c.checked=SEL[+c.dataset.f].has(+c.dataset.k)});
+    FILTROS.forEach(function(f){resumenSeg(f[0])});
+  }
+  document.addEventListener('click',function(e){document.querySelectorAll('details.ms[open]').forEach(function(d){if(!d.contains(e.target)) d.open=false})});
+
+  function ordenFav(r1,r2,o1,o2){
+    if(o1!==null&&o2!==null&&!isNaN(o1)&&!isNaN(o2)) return o1<=o2?1:2;
+    if(r1!==null&&r2!==null&&!isNaN(r1)&&!isNaN(r2)) return r1<=r2?1:2;
+    return 1}
+  // "Buscar partidos parecidos": el segmento de cada dato (favorito = J1)
+  function autoSeg(){
+    if(!$('parecidos').checked) return;
+    var r1=num('r1'),r2=num('r2'),p1=num('p1'),p2=num('p2'),o1=num('o1'),o2=num('o2'), fav=ordenFav(r1,r2,o1,o2);
+    var ord=function(a,b){return fav===1?[a,b]:[b,a]}, R=ord(r1,r2), P=ord(p1,p2), O=ord(o1,o2);
+    var v={0:R[0],1:R[1],3:P[0],4:P[1],6:O[0],7:O[1]};
+    FILTROS.forEach(function(f){var i=f[0]; SEL[i]=new Set();
+      if(v[i]!==null&&!isNaN(v[i])){var k=binIdx(opciones(i),v[i]); if(k>=0) SEL[i].add(k)}});
+    pintarSeg();
+  }
+
+  function leer(){
+    var d={liga:$('liga').value,sup:$('sup').value,bo:+$('bo').value,ronda:$('ronda').value,
+      n1:$('n1').value.trim(),n2:$('n2').value.trim(),
+      r1:num('r1'),r2:num('r2'),p1:num('p1'),p2:num('p2'),o1:num('o1'),o2:num('o2'),
+      linea:num('linea'),desde:num('desde'),parecidos:$('parecidos').checked,seg:{}};
+    FILTROS.forEach(function(f){d.seg[f[0]]=[...SEL[f[0]]]});
+    var malos=[];
+    ['r1','r2','p1','p2','o1','o2','linea','desde'].forEach(function(k){ if(d[k]!==null&&isNaN(d[k])) malos.push(k) });
+    if(malos.length) return {error:'Hay valores que no son números.'};
+    if(d.o1!==null&&d.o1<=1||d.o2!==null&&d.o2<=1) return {error:'Las cuotas deben ser mayores que 1.00.'};
+    if(d.r1!==null&&d.r1<1||d.r2!==null&&d.r2<1) return {error:'El ranking debe ser 1 o mayor.'};
+    // favorito = menor cuota; sin cuotas, mejor ranking; sin nada, el jugador 1
+    var fav=ordenFav(d.r1,d.r2,d.o1,d.o2);
+    var ord=function(a,b){return fav===1?[a,b]:[b,a]};
+    d.fav=fav; d.f={r:ord(d.r1,d.r2),p:ord(d.p1,d.p2),o:ord(d.o1,d.o2)};
+    return {datos:d};
+  }
+
+  function llenar(d){
+    $('liga').value=d.liga; ajustarLiga();
+    ['sup','bo','ronda','n1','n2','r1','r2','p1','p2','o1','o2','linea','desde'].forEach(function(k){ $(k).value=(d[k]===null||d[k]===undefined)?'':d[k] });
+    if(d.linea!==null&&d.linea!==undefined) lineaTocada=true;
+    $('parecidos').checked=d.parecidos!==false;
+    if(d.seg){FILTROS.forEach(function(f){SEL[f[0]]=new Set(d.seg[f[0]]||[])}); pintarSeg()}
+  }
+
+  function enviar(){
+    var r=leer(); $('err').textContent=r.error||'';
+    if(r.error){$('ok').classList.remove('on');return}
+    var d=r.datos, falta=[];
+    if(d.r1===null||d.r2===null) falta.push('ranking');
+    if(d.p1===null||d.p2===null) falta.push('puntos');
+    if(d.o1===null||d.o2===null) falta.push('cuotas');
+    if(d.linea===null) falta.push('línea');
+    parent!==window ? parent.postMessage({tipo:'partido',datos:d},'*') : null;
+    $('okTxt').textContent = (falta.length
+      ? 'Faltan '+falta.join(', ')+': el Predictor y la Calculadora solo calculan con todos esos datos; las consultas usan lo que hay.'
+      : 'Cambia de apartado para ver el desglose.')
+      + (parent===window?' (Ábrelo desde index.html para que los datos lleguen a las demás páginas.)':'');
+    $('ok').classList.add('on');
+  }
+  $('enviar').addEventListener('click',enviar);
+  $('pdf').addEventListener('click',function(){
+    var r=leer(); $('err').textContent=r.error||''; if(r.error) return;
+    if(parent!==window) parent.postMessage({tipo:'pdf',datos:r.datos},'*');
+    else $('err').textContent='Ábrelo desde index.html para generar el informe.';
+  });
+  $('swap').addEventListener('click',function(){
+    [['n1','n2'],['r1','r2'],['p1','p2'],['o1','o2']].forEach(function(p){var t=$(p[0]).value;$(p[0]).value=$(p[1]).value;$(p[1]).value=t});
+  });
+  $('limpiar').addEventListener('click',function(){
+    ['n1','n2','r1','r2','p1','p2','o1','o2'].forEach(function(k){$(k).value=''});
+    $('ronda').value=''; $('err').textContent=''; $('ok').classList.remove('on');
+    FILTROS.forEach(function(f){SEL[f[0]]=new Set()}); pintarSeg();
+  });
+  document.querySelectorAll('[data-ir]').forEach(function(b){b.addEventListener('click',function(){
+    if(parent!==window) parent.postMessage({tipo:'ir',destino:b.dataset.ir},'*');
+  })});
+  document.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){enviar()} });
+
+  window.addEventListener('message',function(e){
+    var m=e.data; if(m&&m.tipo==='estado'&&m.datos) llenar(m.datos);
+  });
+  ajustarLiga();
+  window.CAP={leer:leer};
+  if(parent!==window) parent.postMessage({tipo:'listo'},'*');
+})();
+</script><script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var filas=[], editando=null, KEY='tenis_registro';
+
+  // ---------- pestañas ----------
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    ['vPartido','vRegistro'].forEach(function(id){$(id).hidden=(id!==b.dataset.tab)});
+  })});
+
+  // ---------- utilidades ----------
+  function nv(id){var v=$(id).value.replace(',','.').trim(); if(v==='') return null; var n=Number(v); return isFinite(n)?n:null}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function dinero(v){ if(!v) return '$ -'; return (v<0?'-':'')+'$ '+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) }
+  function pct(v){return v==null?'':v.toFixed(1)+'%'}
+  function hoy(){var d=new Date(),m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+  function resultado(lado,linea,j){ if(j===linea) return 'Push'; return lado==='Over'?(j>linea?'Ganada':'Perdida'):(j<linea?'Ganada':'Perdida') }
+
+  // ---------- cálculos de cada apuesta ----------
+  function calc(a){
+    var c={}, j=(a.juegos==null||a.juegos==='')?null:Number(a.juegos), over=a.lado!=='Under';
+    c.j=j; c.selL=over?a.ovL:a.unL; c.selM=over?a.ovM:a.unM;
+    c.res=(j===null||c.selL==null)?'Pendiente':resultado(a.lado,c.selL,j);
+    c.posible=(a.monto&&c.selM>1)?a.monto*(c.selM-1):0;
+    c.gp=c.res==='Ganada'?c.posible:(c.res==='Perdida'?-(a.monto||0):0);
+    c.r1=(j===null||a.ovL==null)?'':resultado('Over',a.ovL,j);
+    c.r2=(j===null||a.unL==null)?'':resultado('Under',a.unL,j);
+    // fecha
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(a.fecha||'');
+    if(m){ c.anio=+m[1]; c.mes=+m[2]; c.dia=+m[3];
+      var jan1=new Date(Date.UTC(c.anio,0,1)), doy=(Date.UTC(c.anio,c.mes-1,c.dia)-jan1.getTime())/864e5;
+      c.semana=Math.floor((doy+jan1.getUTCDay())/7)+1; c.ym=m[1]+'-'+m[2];
+    } else { c.anio=c.mes=c.dia=c.semana=''; c.ym='' }
+    // modelos: cada uno elige Over o Under
+    var ref=a.ovL!=null?a.ovL:a.unL, real=(j!==null&&ref!=null)?(j>ref?'Over':(j<ref?'Under':null)):null, ms=[];
+    var pick=function(nombre,lado){ if(!lado) return; ms.push({n:nombre,lado:lado,ok:real?(lado===real):null}) };
+    pick('IA',(a.ia!=null&&ref!=null)?(a.ia>ref?'Over':'Under'):null);
+    pick('Calc',(a.calcO!=null&&a.calcU!=null&&a.calcO!==a.calcU)?(a.calcO>a.calcU?'Over':'Under'):null);
+    pick('Seg',(a.segO!=null&&a.segU!=null&&a.segO!==a.segU)?(a.segO>a.segU?'Over':'Under'):null);
+    c.modelos=ms;
+    if(ms.length){
+      var o=ms.filter(function(x){return x.lado==='Over'}).length, u=ms.length-o;
+      var cons=o>u?'Over '+o+'/'+ms.length:(u>o?'Under '+u+'/'+ms.length:'Empate '+o+'-'+u);
+      c.modTxt=cons+' · '+ms.map(function(x){return x.n+' '+x.lado+(x.ok===null?'':(x.ok?' ✔':' ✘'))}).join(' · ');
+    } else c.modTxt='';
+    return c;
+  }
+
+  // ---------- las 30 columnas, en el orden de tu hoja ----------
+  var COLS=[
+    ['N° de la Apuesta',function(a){return a.n}],
+    ['Fecha de la apuesta',function(a){return a.fecha||''}],
+    ['Apuesta',function(a){return a.apuesta||''}],
+    ['Superficie',function(a){return a.sup||''}],
+    ['Best Of',function(a){return a.bo||''}],
+    ['Odd 1',function(a){return a.odd1==null?'':a.odd1}],
+    ['Odd 2',function(a){return a.odd2==null?'':a.odd2}],
+    ['Resultado',function(a,c){return 'Juegos : '+(c.j===null?'':c.j)}],
+    ['Resultado Final',function(a,c){return c.res}],
+    ['Total de Juegos Selecto',function(a,c){return c.selL==null?'':a.lado+' '+c.selL}],
+    ['Momios Selecto',function(a,c){return c.selM==null?'':c.selM}],
+    ['Monto de Apuesta',function(a){return dinero(a.monto)}],
+    ['Ganancia Posible',function(a,c){return dinero(c.posible)}],
+    ['Ganacia / Perdida',function(a,c){return dinero(c.gp)}],
+    ['Año',function(a,c){return c.anio}],
+    ['Mes',function(a,c){return c.mes}],
+    ['Semana',function(a,c){return c.semana}],
+    ['Dia',function(a,c){return c.dia}],
+    ['Total de Juegos 1',function(a){return 'Over: '+(a.ovL==null?'':a.ovL)}],
+    ['Momio 1',function(a){return a.ovM==null?'':a.ovM}],
+    ['Resultado 1',function(a,c){return c.r1}],
+    ['Total de Juegos 2',function(a){return 'Under: '+(a.unL==null?'':a.unL)}],
+    ['Momio 2',function(a){return a.unM==null?'':a.unM}],
+    ['Resultado 2',function(a,c){return c.r2}],
+    ['Resultado de los 3 Modelos',function(a,c){return c.modTxt}],
+    ['Over / Under %',function(a){return (a.segO==null&&a.segU==null)?'%':'Over '+pct(a.segO)+' / Under '+pct(a.segU)}],
+    ['Calculadora Under / Over %',function(a){return (a.calcO==null&&a.calcU==null)?'%':'Under '+pct(a.calcU)+' / Over '+pct(a.calcO)}],
+    ['Total Esperado Modelo IA',function(a){return 'TOTAL ESPERADO: '+(a.ia==null?'':a.ia)}],
+    ['Resultado del Juego',function(a,c){return 'Juegos : '+(c.j===null?'':c.j)+(a.marcador?' ('+a.marcador+')':'')}],
+    ['Comentarios',function(a){return a.coment||''}]
+  ];
+
+  // ---------- guardar / cargar ----------
+  function persistir(){
+    if(parent!==window) parent.postMessage({tipo:'registro-guardar',filas:filas},'*');
+    else { try{localStorage.setItem(KEY,JSON.stringify(filas))}catch(e){} }
+  }
+  if(parent===window){ try{filas=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){filas=[]} }
+
+  // ---------- filtros y resumen ----------
+  function visibles(){
+    var mes=$('fMes').value, res=$('fRes').value;
+    return filas.filter(function(a){var c=calc(a); return (!mes||c.ym===mes)&&(!res||c.res===res)});
+  }
+  function pintar(){
+    // meses disponibles
+    var meses={}; filas.forEach(function(a){var c=calc(a); if(c.ym) meses[c.ym]=1});
+    var sel=$('fMes').value, lista=Object.keys(meses).sort().reverse();
+    $('fMes').innerHTML='<option value="">Todos</option>'+lista.map(function(m){return '<option'+(m===sel?' selected':'')+'>'+m+'</option>'}).join('');
+    var vis=visibles(), g=0,pe=0,pu=0,ps=0,ap=0,net=0, ac={IA:[0,0],Calc:[0,0],Seg:[0,0]};
+    vis.forEach(function(a){var c=calc(a);
+      if(c.res==='Ganada') g++; else if(c.res==='Perdida') pe++; else if(c.res==='Push') ps++; else pu++;
+      if(c.res==='Ganada'||c.res==='Perdida') ap+=a.monto||0;
+      net+=c.gp;
+      c.modelos.forEach(function(m){ if(m.ok!==null){ ac[m.n][1]++; if(m.ok) ac[m.n][0]++ } });
+    });
+    var dec=g+pe, k=function(v,t,cl){return '<div class="kpi"><b'+(cl?' class="'+cl+'"':'')+'>'+v+'</b><span>'+t+'</span></div>'};
+    $('kpis').innerHTML=k(vis.length,'apuestas')+k(g,'ganadas','pos')+k(pe,'perdidas','neg')+k(pu,'pendientes')+k(ps,'push (devueltas)')+
+      k(dec?(g/dec*100).toFixed(1)+'%':'–','% de aciertos')+k(dinero(ap),'apostado (resueltas)')+
+      k(dinero(net),'ganancia / pérdida',net>0?'pos':(net<0?'neg':''))+k(ap?(net/ap*100).toFixed(1)+'%':'–','ROI');
+    var mt=Object.keys(ac).filter(function(n){return ac[n][1]}).map(function(n){return n+': '+ac[n][0]+'/'+ac[n][1]+' ('+(ac[n][0]/ac[n][1]*100).toFixed(0)+'%)'});
+    $('kpiModelos').textContent=mt.length?'Aciertos por modelo (Over/Under vs la línea Over): '+mt.join(' · '):'Aciertos por modelo: aparecerán cuando registres resultados con datos de los modelos.';
+    // tabla
+    var h='<thead><tr>'+COLS.map(function(c){return '<th>'+esc(c[0])+'</th>'}).join('')+'<th>Acciones</th></tr></thead><tbody>';
+    vis.slice().sort(function(a,b){return b.n-a.n}).forEach(function(a){
+      var c=calc(a);
+      h+='<tr class="'+c.res+'">'+COLS.map(function(col,i){var v=col[1](a,c); return '<td'+(i===29?' class="coment"':'')+'>'+esc(v)+'</td>'}).join('')+
+         '<td><button type="button" data-ac="res" data-n="'+a.n+'">Resultado</button><button type="button" data-ac="ed" data-n="'+a.n+'">Editar</button><button type="button" data-ac="del" data-n="'+a.n+'">Eliminar</button></td></tr>';
+    });
+    if(!vis.length) h+='<tr><td colspan="31" style="padding:14px;color:var(--mute)">Aún no hay apuestas'+(filas.length?' con ese filtro':' registradas')+'.</td></tr>';
+    $('tabla').innerHTML=h+'</tbody>';
+  }
+  $('fMes').addEventListener('change',pintar); $('fRes').addEventListener('change',pintar);
+
+  // ---------- formulario ----------
+  var CAMPOS_NUM={odd1:'a_odd1',odd2:'a_odd2',ovL:'a_ovL',ovM:'a_ovM',unL:'a_unL',unM:'a_unM',monto:'a_monto',juegos:'a_juegos',ia:'a_ia',calcO:'a_calcO',calcU:'a_calcU',segO:'a_segO',segU:'a_segU'};
+  function leerForm(){
+    var a={fecha:$('a_fecha').value,apuesta:$('a_apuesta').value.trim(),sup:$('a_sup').value,bo:+$('a_bo').value,lado:$('a_lado').value,
+      marcador:$('a_marcador').value.trim(),coment:$('a_coment').value.trim()};
+    for(var k in CAMPOS_NUM) a[k]=nv(CAMPOS_NUM[k]);
+    return a;
+  }
+  function llenarForm(a){
+    $('a_fecha').value=a.fecha||''; $('a_apuesta').value=a.apuesta||''; $('a_sup').value=a.sup||'Hard'; $('a_bo').value=a.bo||3; $('a_lado').value=a.lado||'Over';
+    $('a_marcador').value=a.marcador||''; $('a_coment').value=a.coment||'';
+    for(var k in CAMPOS_NUM) $(CAMPOS_NUM[k]).value=(a[k]==null?'':a[k]);
+  }
+  function limpiarForm(){
+    editando=null; $('tituloReg').textContent='Nueva apuesta'; $('errReg').textContent=''; $('estadoTraer').textContent='';
+    llenarForm({fecha:hoy(),sup:'Hard',bo:3,lado:'Over'});
+  }
+  $('cancelarReg').addEventListener('click',limpiarForm);
+
+  $('guardarReg').addEventListener('click',function(){
+    var a=leerForm(), e='';
+    if(!a.fecha) e='Pon la fecha de la apuesta.';
+    else if(a.ovL==null&&a.unL==null) e='Escribe al menos una línea de la casa (Over o Under).';
+    else if((a.lado==='Over'?a.ovL:a.unL)==null||(a.lado==='Over'?a.ovM:a.unM)==null) e='Falta la línea o el momio del lado que apuestas ('+a.lado+').';
+    else if(!(a.monto>0)) e='Escribe el monto de la apuesta.';
+    $('errReg').textContent=e; if(e) return;
+    if(editando!==null){ a.n=editando; filas=filas.map(function(x){return x.n===editando?a:x}) }
+    else { a.n=filas.reduce(function(m,x){return Math.max(m,x.n)},0)+1; filas.push(a) }
+    persistir(); pintar(); limpiarForm();
+    $('estadoReg').textContent='Apuesta #'+a.n+' guardada.';
+  });
+
+  // ---------- acciones de la tabla ----------
+  $('tabla').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-ac]'); if(!b) return;
+    var n=+b.dataset.n, a=filas.filter(function(x){return x.n===n})[0]; if(!a) return;
+    if(b.dataset.ac==='del'){ if(confirm('¿Eliminar la apuesta #'+n+'?')){ filas=filas.filter(function(x){return x.n!==n}); persistir(); pintar() } }
+    else if(b.dataset.ac==='ed'){ editando=n; llenarForm(a); $('tituloReg').textContent='Editar apuesta #'+n; $('a_apuesta').scrollIntoView({block:'center'}); $('errReg').textContent='' }
+    else if(b.dataset.ac==='res'){
+      var v=prompt('Total de juegos del partido (apuesta #'+n+'). Deja vacío para volver a «Pendiente»:',a.juegos==null?'':a.juegos);
+      if(v===null) return; v=v.trim().replace(',','.');
+      a.juegos=(v===''||isNaN(Number(v)))?null:Number(v); persistir(); pintar();
+    }
+  });
+
+  // ---------- traer del partido y de los modelos ----------
+  $('traer').addEventListener('click',function(){
+    var r=window.CAP.leer(); if(r.error){ $('estadoTraer').textContent=r.error; return }
+    var d=r.datos;
+    $('a_apuesta').value=(d.n1&&d.n2)?d.n1+' vs '+d.n2:($('a_apuesta').value||'');
+    $('a_sup').value=d.sup; $('a_bo').value=d.bo;
+    if(d.o1!=null) $('a_odd1').value=d.o1; if(d.o2!=null) $('a_odd2').value=d.o2;
+    if(d.linea!=null){ $('a_ovL').value=d.linea; $('a_unL').value=d.linea }
+    if(!$('a_fecha').value) $('a_fecha').value=hoy();
+    if(parent!==window){ $('estadoTraer').textContent='Consultando Predictor, Calculadora y Segmentos…'; parent.postMessage({tipo:'pedir-modelos',datos:d},'*') }
+    else $('estadoTraer').textContent='Datos del partido traídos (abre el sitio desde index.html para traer también los modelos).';
+  });
+  function recibirModelos(m){
+    var falta=[], f=function(v,dec){return v==null?'':String(Math.round(v*Math.pow(10,dec))/Math.pow(10,dec))};
+    if(m.ia&&m.ia.total!=null) $('a_ia').value=f(m.ia.total,2); else falta.push('Predictor');
+    if(m.calc){ $('a_calcO').value=f(m.calc.over*100,1); $('a_calcU').value=f(m.calc.under*100,1) } else falta.push('Calculadora');
+    if(m.seg){ $('a_segO').value=f(m.seg.over*100,1); $('a_segU').value=f(m.seg.under*100,1) } else falta.push('Segmentos');
+    // sugerencia de lado: el que elijan la mayoría de los modelos
+    var a=leerForm(), c=calc(a), o=c.modelos.filter(function(x){return x.lado==='Over'}).length;
+    if(c.modelos.length&&o!==c.modelos.length-o) $('a_lado').value=o>c.modelos.length-o?'Over':'Under';
+    $('estadoTraer').textContent=falta.length?'Sin resultado de: '+falta.join(', ')+' (faltan ranking, puntos, cuotas o línea, o no hay partidos con esos segmentos).':'Listo: modelos traídos. Revisa el lado a apostar y escribe los momios y el monto.';
+  }
+
+  // ---------- exportar ----------
+  function matriz(){ var vis=visibles().slice().sort(function(a,b){return a.n-b.n});
+    return [COLS.map(function(c){return c[0]})].concat(vis.map(function(a){var c=calc(a); return COLS.map(function(col){return String(col[1](a,c))})})) }
+  function descargar(nombre,texto,tipo){
+    var blob=new Blob([texto],{type:tipo}), u=URL.createObjectURL(blob), l=document.createElement('a');
+    l.href=u; l.download=nombre; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  }
+  $('csv').addEventListener('click',function(){
+    var txt=matriz().map(function(f){return f.map(function(v){return '"'+v.replace(/"/g,'""').replace(/\r?\n/g,' ')+'"'}).join(',')}).join('\r\n');
+    descargar('registro-apuestas-'+hoy()+'.csv','\ufeff'+txt,'text/csv;charset=utf-8'); $('estadoReg').textContent='CSV descargado.';
+  });
+  $('copiar').addEventListener('click',function(){
+    var txt=matriz().map(function(f){return f.map(function(v){return v.replace(/[\t\r\n]+/g,' ')}).join('\t')}).join('\n');
+    var ok=function(){$('estadoReg').textContent='Copiado: pégalo en Excel (Ctrl+V).'};
+    var viejo=function(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){$('estadoReg').textContent='No se pudo copiar: usa el CSV.'}t.remove()};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok,viejo); else viejo();
+  });
+  $('resp').addEventListener('click',function(){ descargar('respaldo-apuestas-'+hoy()+'.json',JSON.stringify(filas,null,1),'application/json'); $('estadoReg').textContent='Respaldo descargado.' });
+  $('cargar').addEventListener('click',function(){$('archivo').click()});
+  $('archivo').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return; var rd=new FileReader();
+    rd.onload=function(){
+      try{ var x=JSON.parse(rd.result); if(!Array.isArray(x)) throw 0;
+        if(!confirm('Esto reemplaza el registro actual ('+filas.length+' apuestas) por el respaldo ('+x.length+'). ¿Continuar?')) return;
+        filas=x.filter(function(a){return a&&typeof a.n==='number'}); persistir(); pintar(); $('estadoReg').textContent='Respaldo cargado.';
+      }catch(e){ $('estadoReg').textContent='El archivo no es un respaldo válido.' }
+    }; rd.readAsText(f); this.value='';
+  });
+
+  window.addEventListener('message',function(e){
+    var m=e.data; if(!m) return;
+    if(m.tipo==='registro'&&Array.isArray(m.filas)){ filas=m.filas; pintar() }
+    else if(m.tipo==='modelos'&&m.datos) recibirModelos(m.datos);
+  });
+  limpiarForm(); pintar();
+})();
+</script>
+</body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="icon" href="../../../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="../../../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consulta Over/Under Tenis WTA</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mu:#6b7280;--bd:#e3e6ea;--ov:#16a34a;--un:#2563eb;--ac:#0f766e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1a1f26;--tx:#e8eaed;--mu:#9aa3ad;--bd:#2c333c;--ov:#4ade80;--un:#60a5fa;--ac:#2dd4bf;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+select,input{width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.rg{display:flex;gap:6px}h2{font-size:14px;margin:0 0 10px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{border-radius:10px;padding:12px;text-align:center;border:1px solid var(--bd)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{font-size:12px;color:var(--mu)}
+.ov b{color:var(--ov)}.un b{color:var(--un)}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13px;color:var(--mu)}.stats strong{color:var(--tx)}
+.warn{margin-top:10px;font-size:13px;color:#b45309}
+.hist{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:6px}
+.hist div{flex:1;background:var(--ac);opacity:.55;min-width:2px;border-radius:2px 2px 0 0;position:relative}
+.hist div.o{background:var(--ov);opacity:.8}.hist div.u{background:var(--un);opacity:.8}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr.cur{background:rgba(15,118,110,.14);font-weight:600}
+button{padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.note{font-size:12px;color:var(--mu)}
+details.ms{position:relative}details.ms summary{list-style:none;cursor:pointer;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:14px}
+details.ms summary::-webkit-details-marker{display:none}
+.ml{position:absolute;z-index:5;left:0;right:0;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px;margin-top:2px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ml label{display:flex;gap:6px;align-items:center;color:var(--tx);font-size:13px;margin:0;padding:3px 2px}.ml input{width:auto}
+
+.back{font-size:13px;color:var(--ac);text-decoration:none;display:inline-block;margin-bottom:6px}
+.home{max-width:520px;margin:0 auto;padding:40px 16px}.home a.big-link{display:block;padding:18px;margin-bottom:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);text-decoration:none;font-weight:600}.home a.big-link span{display:block;font-weight:400;font-size:13px;color:var(--mu)}
+</style>
+</head><body>
+<main>
+<h1>Consulta Over/Under · WTA</h1>
+<div class="sub" id="meta"></div>
+<div class="card"><h2>Partido</h2><div class="grid">
+<div><label>Superficie</label><select id="s"></select></div>
+<div><label>Mejor de</label><select id="b"></select></div>
+<div><label>Ronda</label><select id="r"></select></div>
+<div><label>Desde año</label><input id="y" type="number" value="2015" min="2000" max="2026"></div>
+<div><label>Línea de juegos</label><input id="l" type="number" step="0.5" value="21.5"></div>
+</div></div>
+<div class="card"><h2>Segmentos <span class="note">(J1 = favorito: menor cuota; J2 = rival. Sin selección = todos)</span></h2>
+<div class="grid" id="seg"></div>
+<div style="margin-top:10px"><button id="clr">Limpiar segmentos</button></div></div>
+<div class="card" id="res"></div>
+<div class="card"><h2>Distribución de juegos totales</h2><div class="hist" id="h"></div><div class="ax"><span id="ax1"></span><span id="ax2"></span></div></div>
+<div class="card"><h2>% Over / Under por línea</h2><div class="tw"><table id="t"></table></div><p class="note">Solo partidos completados (sin retiros/walkover). Un historial no garantiza resultados: con menos de 30 partidos la muestra es poco fiable.</p></div>
+<div class="card"><h2>Desglose de los resultados</h2><div id="bd"></div></div>
+<div class="card"><h2>Partidos encontrados <span class="note" id="cnt"></span></h2><div class="tw"><table id="ml"></table></div><div style="margin-top:10px"><button id="more">Mostrar más</button></div></div>
+</main>
+<script src="../data/wta.js"></script>
+<script src="../assets/js/app.js"></script>
+</body></html>

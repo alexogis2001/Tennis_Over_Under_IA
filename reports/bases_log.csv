@@ -1,0 +1,13 @@
+liga,paso,filas
+ATP,Filas en el archivo,71947
+ATP,Sin duplicados exactos (-0),71947
+ATP,Solo Comment = Completed,69336
+ATP,Fecha válida (2000 en adelante),69336
+ATP,"Best of válido (3, 5)",69321
+ATP,Total de juegos = suma de sets (y > 0),69319
+WTA,Filas en el archivo,47944
+WTA,Sin duplicados exactos (-0),47944
+WTA,Solo Comment = Completed,46132
+WTA,Fecha válida (2000 en adelante),46130
+WTA,"Best of válido (3,)",46129
+WTA,Total de juegos = suma de sets (y > 0),46129
