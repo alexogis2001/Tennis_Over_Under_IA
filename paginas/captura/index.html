@@ -72,6 +72,12 @@ table.reg td button{padding:3px 8px;font-size:.78rem;margin-right:4px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .bar select{width:auto}
 .estado{font-size:.85rem;color:var(--mute);min-height:1.2em}
+#repCuerpo h3{font-size:.95rem;margin:16px 0 8px}
+#repCuerpo .tw{max-height:none}
+#repCuerpo table.reg{width:100%}
+details.sem{border-top:1px solid var(--line);padding:8px 0}
+details.sem summary{cursor:pointer;font-weight:600}
+details.sem .vs>*{align-self:start;min-width:0}
 </style></head><body><main>
 <h1>Partido · captura única</h1>
 <p class="sub">Escribe aquí los datos una sola vez. Al enviarlos, el Predictor, la Calculadora, la Consulta simple y los Segmentos se llenan y calculan solos: solo cambia de apartado para ver el desglose.</p>
@@ -135,6 +141,12 @@ table.reg td button{padding:3px 8px;font-size:.78rem;margin-right:4px}
     <p class="hint" id="kpiModelos"></p>
   </section>
 
+  <section class="card"><h2 id="repTitulo">Seguimiento de apuestas</h2>
+    <div class="bar"><label style="margin:0" for="repCapital">Inversión inicial ($)</label><input id="repCapital" type="number" min="1" step="0.01" style="width:140px"></div>
+    <p class="hint" style="margin:0 0 10px">Es el capital con el que empezó tu primer mes registrado. Cambia de mes con el filtro «Mes» del Resumen. Las semanas son de lunes a viernes; sábado y domingo cuentan en la semana que acaba de terminar.</p>
+    <div id="repCuerpo"></div>
+  </section>
+
   <form class="card" id="fReg" autocomplete="off" onsubmit="return false">
     <h2 id="tituloReg">Nueva apuesta</h2>
     <fieldset><legend>Partido</legend>
@@ -192,6 +204,7 @@ table.reg td button{padding:3px 8px;font-size:.78rem;margin-right:4px}
 </main>
 <script src="segmentos_atp.js"></script>
 <script src="segmentos_wta.js"></script>
+<script src="reporte_mensual.js"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -445,6 +458,7 @@ table.reg td button{padding:3px 8px;font-size:.78rem;margin-right:4px}
     });
     if(!vis.length) h+='<tr><td colspan="31" style="padding:14px;color:var(--mute)">Aún no hay apuestas'+(filas.length?' con ese filtro':' registradas')+'.</td></tr>';
     $('tabla').innerHTML=h+'</tbody>';
+    if(window.REPORTE) window.REPORTE(filas,calc,$('fMes').value);
   }
   $('fMes').addEventListener('change',pintar); $('fRes').addEventListener('change',pintar);
 
