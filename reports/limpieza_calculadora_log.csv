@@ -1,0 +1,15 @@
+liga,paso,filas
+ATP,Partidos de la base común,69319
+ATP,"Superficie conocida (Hard, Clay, Grass, Carpet)",69319
+ATP,Partido terminado (ganador con 2 sets en BO3 o 3 en BO5),69300
+ATP,Best of coherente con el score,69290
+ATP,"TotalGames plausible (>=12 BO3, >=18 BO5, <=100)",69289
+ATP,Cuotas válidas (>1.00 y margen 1.00-1.25),63016
+ATP,Ranking 1-3000 y puntos > 0,52914
+WTA,Partidos de la base común,46129
+WTA,"Superficie conocida (Hard, Clay, Grass, Carpet)",46099
+WTA,Partido terminado (ganador con 2 sets en BO3 o 3 en BO5),46089
+WTA,Best of coherente con el score,46087
+WTA,"TotalGames plausible (>=12 BO3, >=18 BO5, <=100)",46087
+WTA,Cuotas válidas (>1.00 y margen 1.00-1.25),45757
+WTA,Ranking 1-3000 y puntos > 0,45582

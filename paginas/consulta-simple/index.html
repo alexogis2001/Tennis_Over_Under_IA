@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="../../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Over/Under tenis ATP y WTA</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--over:#c2410c;--under:#1d5fa8;--acc:#1d5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#17222d;--ink:#e8eef4;--mute:#93a3b3;--line:#2b3947;--over:#fb923c;--under:#60a5fa;--acc:#60a5fa}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#17222d;--ink:#e8eef4;--mute:#93a3b3;--line:#2b3947;--over:#fb923c;--under:#60a5fa;--acc:#60a5fa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+.pair{display:flex;gap:6px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer}
+.chips input{accent-color:var(--acc)}
+.chips label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.verdict{font-size:1.25rem;font-weight:650;margin:0 0 4px}
+.verdict.o{color:var(--over)}.verdict.u{color:var(--under)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat b{display:block;font-size:1.3rem}.stat span{color:var(--mute);font-size:.85rem}
+.hist{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:10px}
+.hist div{flex:1;min-width:0;border-radius:2px 2px 0 0}
+.axis{display:flex;gap:2px;color:var(--mute);font-size:.7rem}.axis span{flex:1;text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{font-weight:600;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.warn{color:var(--over);font-size:.85rem;margin:6px 0 0}
+.note{color:var(--mute);font-size:.8rem;margin-top:10px}
+</style></head><body><main>
+<h1>Over/Under de juegos · Tenis ATP y WTA</h1>
+<p class="sub" id="meta"></p>
+
+<section class="card">
+<div class="grid">
+
+
+
+
+<div><label>Desde el año</label><input type="number" id="y0" value="2000"></div>
+<div><label>Línea de la casa</label><input type="number" step="1" id="line" value="22.5"></div>
+</div>
+<div class="grid" style="margin-top:12px"><div><label>Circuito</label><div class="chips" id="ligas"></div></div><div><label>Superficie</label><div class="chips" id="surfs"></div></div><div><label>Mejor de</label><div class="chips" id="bos"><label><input type="checkbox" value="3" checked> 3 sets</label><label><input type="checkbox" value="5"> 5 sets</label></div></div></div><div style="margin-top:12px"><label>Ronda</label><div class="chips" id="rounds"></div></div>
+<div class="row"><button data-p="reset">Limpiar</button></div>
+</section>
+
+<section class="card" id="res"></section>
+<section class="card"><h2>Por ronda <span style="font-weight:400;color:var(--mute)">(con los demás filtros aplicados)</span></h2><div class="scroll" id="byround"></div></section>
+<section class="card"><h2>Por superficie <span style="font-weight:400;color:var(--mute)">(con los demás filtros aplicados)</span></h2><div class="scroll" id="bysurf"></div></section>
+<p class="note">Cuota del favorito = la menor de las dos (Bet365). Solo partidos completados, sin retiros ni walkovers. Fuente: datasets ATP y WTA (DATASET_APUESTAS_TENNIS). El dataset no trae las líneas históricas de la casa: compara el % con tu línea real. Para ganar a largo plazo con cuota ~1.91 necesitas más de 52.4%.</p>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script></body></html>

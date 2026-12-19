@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="../../assets/favicon.ico">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora Over/Under - Total de Juegos ATP y WTA</title>
+<style>
+  :root{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f1f4;--border:#e3e5ea;--text:#14161a;--muted:#5b6270;--accent:#0d9488;--over:#059669;--under:#dc2626}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#eef0f3;--muted:#9aa3af;--accent:#5eead4;--over:#34d399;--under:#f87171}}
+  :root[data-theme="dark"]{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#eef0f3;--muted:#9aa3af;--accent:#5eead4;--over:#34d399;--under:#f87171}
+  *{box-sizing:border-box}
+  :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:940px;margin:0 auto;padding:26px 18px 60px}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 22px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+  .field{margin-bottom:12px}
+  label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+  input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:.95rem;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .st{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
+  .line-card{border:2px solid var(--accent)}
+  .line-input{font-size:1.4rem;font-weight:800;text-align:center}
+  button{margin-top:14px;width:100%;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#04211e;font-weight:800;font-size:1rem;cursor:pointer}
+  .result-card{margin-top:18px;border-radius:14px;padding:22px;border:1px solid var(--border);background:var(--panel);text-align:center}
+  .pick{font-size:1.7rem;font-weight:800;margin:6px 0}
+  .over{color:var(--over)}.under{color:var(--under)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .bar{height:12px;border-radius:6px;background:var(--panel2);margin:14px 0 6px;overflow:hidden;display:flex}
+  .bar .u{background:var(--under)}.bar .p{background:var(--muted);opacity:.5}.bar .o{background:var(--over)}
+  .bl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700;margin-left:6px;background:var(--panel2);color:var(--muted)}
+  .details{margin-top:16px;text-align:left;font-size:.85rem;color:var(--muted);line-height:1.75}
+  .details b{color:var(--text)}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.85rem}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center}
+  th{color:var(--muted);font-weight:600;font-size:.75rem}
+  tr.cur td{font-weight:800;background:var(--panel2)}
+  .ev{margin-top:14px;padding:12px;border-radius:10px;background:var(--panel2);text-align:left;font-size:.85rem;line-height:1.7}
+  .imp{margin-top:16px;text-align:left}
+  .imp .r{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin:4px 0}
+  .imp .r span:first-child{width:78px}
+  .imp .b{height:8px;border-radius:4px;background:var(--accent);opacity:.8}
+  .warn{margin-top:12px;font-size:.8rem;color:#b45309;text-align:left}
+  .seg{margin-top:4px;font-size:.78rem;color:var(--accent);font-weight:700}
+  .foot{margin-top:20px;font-size:.74rem;color:var(--muted);text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎾 Calculadora Over/Under — Total de Juegos</h1>
+  <p class="sub">Modelo específico por circuito + Superficie + Best of (entrenado por separado en cada combinación, sobre <span id="resumen"></span>). Todo el desglose de abajo corresponde solo a la combinación que elijas.</p>
+
+  <div class="grid">
+    <div class="card line-card">
+      <p class="st">Línea de juegos</p>
+      <div class="field"><label>Circuito</label>
+        <select id="liga"><option value="ATP">ATP (hombres)</option><option value="WTA">WTA (mujeres)</option></select></div>
+      <div class="field"><label>Total de juegos (línea de la casa)</label>
+        <input id="line" class="line-input" type="number" step="0.5" value="22.5"></div>
+      <div class="field"><label>Best of</label>
+        <select id="bestOf"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
+      <div class="field"><label>Superficie</label>
+        <select id="surface"><option>Hard</option><option>Clay</option><option>Grass</option><option>Carpet</option></select></div>
+      <p class="st" style="margin-top:16px">Cuotas de la casa para el total (opcional)</p>
+      <div class="pair">
+        <div class="field"><label>Cuota Over</label><input id="qOver" type="number" step="0.01" placeholder="1.90"></div>
+        <div class="field"><label>Cuota Under</label><input id="qUnder" type="number" step="0.01" placeholder="1.90"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="st">Cuotas del partido (ganador)</p>
+      <div class="pair">
+        <div class="field"><label>odd1</label><input id="odd1" type="number" step="0.01" value="1.80"></div>
+        <div class="field"><label>odd2</label><input id="odd2" type="number" step="0.01" value="2.00"></div>
+      </div>
+      <p class="st" style="margin-top:14px">Ranking</p>
+      <div class="pair">
+        <div class="field"><label>rank1</label><input id="rank1" type="number" min="1" value="15"></div>
+        <div class="field"><label>rank2</label><input id="rank2" type="number" min="1" value="30"></div>
+      </div>
+      <p class="st" id="ptsLabel" style="margin-top:14px">Puntos ATP</p>
+      <div class="pair">
+        <div class="field"><label>pts1</label><input id="pts1" type="number" min="1" value="2200"></div>
+        <div class="field"><label>pts2</label><input id="pts2" type="number" min="1" value="1400"></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="go">Calcular</button>
+  <div id="out"></div>
+  <p class="foot">Estadística descriptiva histórica; no garantiza resultados. Cada combinación Superficie+Best of tiene su propio modelo, entrenado solo con partidos de esa superficie, así que los pesos de variables y el promedio de juegos que ves abajo reflejan específicamente esa cancha.</p>
+</div>
+
+<script>
+const MALL = __MODEL_JSON__;
+let M = MALL.ATP;
+const $ = id => document.getElementById(id);
+const pct = v => (v*100).toFixed(1)+'%';
+
+function predictMu(model, x){
+  let s = model.init;
+  for(const t of model.trees){
+    let n = 0;
+    while(t.l[n] !== -1){ n = x[t.f[n]] <= t.t[n] ? t.l[n] : t.r[n]; }
+    s += model.lr * t.v[n];
+  }
+  return s;
+}
+function mixPmf(model, mu){
+  const B = model.bins;
+  let a, b, t;
+  if(mu <= B[0].mu){ a=b=0; t=0; }
+  else if(mu >= B[B.length-1].mu){ a=b=B.length-1; t=0; }
+  else { for(let i=0;i<B.length-1;i++){ if(mu>=B[i].mu && mu<=B[i+1].mu){ a=i; b=i+1; t=(mu-B[i].mu)/(B[i+1].mu-B[i].mu); break; } } }
+  const A=B[a], Bb=B[b], sa=A.n, sb=Bb.n;
+  return A.c.map((c,i)=> (1-t)*c/sa + t*Bb.c[i]/sb);
+}
+function probsPmf(pmf, g0, line){
+  let over=0, under=0, push=0;
+  pmf.forEach((p,i)=>{ const g=g0+i; if(g>line) over+=p; else if(g<line) under+=p; else push+=p; });
+  return {over, under, push};
+}
+function quantile(pmf, g0, q){ let c=0; for(let i=0;i<pmf.length;i++){ c+=pmf[i]; if(c>=q) return g0+i; } return g0+pmf.length-1; }
+
+function calc(){
+  const bo = $('bestOf').value, surface = $('surface').value;
+  const line = parseFloat($('line').value);
+  const o1=parseFloat($('odd1').value), o2=parseFloat($('odd2').value);
+  const r1=parseFloat($('rank1').value), r2=parseFloat($('rank2').value);
+  const p1=parseFloat($('pts1').value), p2=parseFloat($('pts2').value);
+  if(!(line>0) || !(o1>1) || !(o2>1) || !(r1>0) || !(r2>0) || !(p1>0) || !(p2>0)){
+    alert('Completa todos los campos: línea, cuotas (>1.00), rankings y puntos (>0).'); return; }
+  const favIs1 = o1<=o2;
+  const oF = favIs1?o1:o2, oD = favIs1?o2:o1;
+  const rF = Math.min(500, favIs1?r1:r2), rD = Math.min(500, favIs1?r2:r1);
+  const pF = favIs1?p1:p2, pD = favIs1?p2:p1;
+  const pFav = (1/oF)/((1/oF)+(1/oD));
+  const ratio = Math.min(50, pF/pD);
+  const key = bo+'_'+surface;
+  const g = M.groups[key];
+  let model, x, isFallback = g.useFallback || false, n = g.n;
+
+  if(isFallback){
+    model = M.fallback[bo];
+    x = [pFav, oF, oD, rF, rD, rD-rF, pF, pD, ratio,
+         surface==='Hard'?1:0, surface==='Clay'?1:0, surface==='Grass'?1:0, surface==='Carpet'?1:0];
+  } else {
+    model = g;
+    x = [pFav, oF, oD, rF, rD, rD-rF, pF, pD, ratio];
+  }
+
+  const mu = predictMu(model, x);
+  const pmf = mixPmf(model, mu);
+  const p = probsPmf(pmf, model.g0, line);
+  window.__ultimo = { total: mu, over: p.over, under: p.under, linea: line };
+  const q10 = quantile(pmf, model.g0, .10), q90 = quantile(pmf, model.g0, .90);
+  const edge = Math.abs(p.over - p.under);
+  const pickOver = p.over > p.under;
+  const conf = edge>=0.30 ? 'alta' : edge>=0.16 ? 'media' : 'baja';
+  const pickTxt = edge<0.06 ? 'Sin ventaja clara' : (pickOver?'OVER ':'UNDER ')+line;
+  const cls = edge<0.06 ? '' : (pickOver?'over':'under');
+
+  let rows='';
+  for(let d=-3; d<=3; d++){
+    const l = line + d; if(l<=0) continue;
+    const q = probsPmf(pmf, model.g0, l);
+    rows += `<tr class="${d===0?'cur':''}"><td>${l}</td><td class="under">${pct(q.under)}</td><td class="over">${pct(q.over)}</td></tr>`;
+  }
+
+  let ev='';
+  const qo=parseFloat($('qOver').value), qu=parseFloat($('qUnder').value);
+  if(qo>1 || qu>1){
+    const ls=[];
+    if(qo>1){ const e=p.over*(qo-1)-p.under; ls.push(`Over @${qo}: EV ${e>=0?'+':''}${(e*100).toFixed(1)}% por unidad ${e>0.03?'✅':e>0?'(marginal)':'❌'}`); }
+    if(qu>1){ const e=p.under*(qu-1)-p.over; ls.push(`Under @${qu}: EV ${e>=0?'+':''}${(e*100).toFixed(1)}% por unidad ${e>0.03?'✅':e>0?'(marginal)':'❌'}`); }
+    ev = `<div class="ev"><b>Valor esperado vs cuotas de la casa</b><br>${ls.join('<br>')}<br><span class="muted">Cuota justa: Over ${(1/Math.max(p.over,.001)).toFixed(2)} · Under ${(1/Math.max(p.under,.001)).toFixed(2)}</span></div>`;
+  }
+
+  let impHtml = '';
+  if(!isFallback){
+    const I = g.imp;
+    const grp = {'Cuota favorito':I.pFav+I.OddFav+I.OddDog, 'Ranking':I.RankFav+I.RankDog+I.RankDiff, ['Puntos '+$('liga').value]:I.PtsFav+I.PtsDog+I.PtsRatio};
+    impHtml = Object.entries(grp).map(([k,v])=>`<div class="r"><span>${k}</span><div class="b" style="width:${(v*100).toFixed(0)}%"></div><span>${(v*100).toFixed(0)}%</span></div>`).join('');
+  } else {
+    impHtml = `<div class="muted" style="font-size:.8rem">Muestra de ${surface} en Best of ${bo} demasiado pequeña (n=${n}) para un modelo propio — se usó el modelo general de Best of ${bo} con la superficie como variable.</div>`;
+  }
+
+  let warn='';
+  if(oF<1.02 || oD>30 || r1>500 || r2>500) warn += 'Algún dato está fuera del rango típico del histórico (se recortó al máximo visto). ';
+
+  $('out').innerHTML = `
+  <div class="result-card">
+    <div class="seg">Modelo: ${$('liga').value} · Best of ${bo} · ${surface} ${isFallback?'(fallback)':'· n='+n.toLocaleString()+' partidos'}</div>
+    <div class="pick ${cls}">${pickTxt}<span class="badge">confianza ${conf}</span></div>
+    <div class="muted">Under ${pct(p.under)} · Over ${pct(p.over)}${p.push>0.001?' · Push '+pct(p.push):''}</div>
+    <div class="bar"><div class="u" style="width:${p.under*100}%"></div><div class="p" style="width:${p.push*100}%"></div><div class="o" style="width:${p.over*100}%"></div></div>
+    <div class="bl"><span>Under</span><span>Over</span></div>
+    <div class="details">
+      <div><b>Juegos esperados (${surface}, BO${bo}):</b> ${mu.toFixed(1)} · rango probable (80%): ${q10}–${q90} juegos</div>
+      <div><b>Favorito:</b> jugador ${favIs1?1:2} (cuota ${oF.toFixed(2)}, prob. normalizada ${(pFav*100).toFixed(1)}%) · rank #${rF} vs #${rD} · ratio de puntos ${(pF/pD).toFixed(1)}x</div>
+      <div><b>Peso de cada grupo de variables en ${surface} BO${bo}:</b></div>
+    </div>
+    <div class="imp">${impHtml}</div>
+    <table><tr><th>Línea</th><th>Under</th><th>Over</th></tr>${rows}</table>
+    ${ev}
+    ${warn?`<div class="warn">⚠️ ${warn}</div>`:''}
+  </div>`;
+}
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const mes=f=>MESES[+f.slice(5,7)-1]+'-'+f.slice(0,4);
+const DEF={ATP:{line:22.5,r1:15,r2:30,p1:2200,p2:1400},WTA:{line:20.5,r1:15,r2:30,p1:2800,p2:1500}};
+function setLiga(noCalc){
+  const l=$('liga').value; M=MALL[l];
+  const bos=Object.keys(M.fallback);
+  $('bestOf').innerHTML=bos.map(b=>`<option value="${b}">Best of ${b}</option>`).join('');
+  $('ptsLabel').textContent='Puntos '+l;
+  const d=DEF[l]; $('line').value=d.line; $('rank1').value=d.r1; $('rank2').value=d.r2; $('pts1').value=d.p1; $('pts2').value=d.p2;
+  $('resumen').textContent=`${M.meta.n.toLocaleString()} partidos ${l} (${mes(M.meta.desde)} a ${mes(M.meta.hasta)}) tras depurar la base: sin duplicados, solo partidos terminados, Best of corregido y cuotas válidas`;
+  if(noCalc!==true) calc();
+}
+$('liga').addEventListener('change', setLiga);
+$('go').addEventListener('click', calc);
+setLiga();
+
+// ---- Recibe el partido capturado en la página "Partido" ----
+function aplicarPartido(d){
+  if(d.liga && $('liga').value!==d.liga){ $('liga').value=d.liga; setLiga(true); }
+  if([...$('bestOf').options].some(o=>o.value===String(d.bo))) $('bestOf').value=d.bo;
+  if(d.sup) $('surface').value=d.sup;
+  const campos={line:'linea',odd1:'o1',odd2:'o2',rank1:'r1',rank2:'r2',pts1:'p1',pts2:'p2'};
+  let completo=true;
+  for(const id in campos){ const v=d[campos[id]]; if(v===null||v===undefined||v===''){ completo=false } else { $(id).value=v } }
+  if(completo) calc();
+}
+window.addEventListener('message',e=>{ const m=e.data; if(m&&m.tipo==='partido'&&m.datos) aplicarPartido(m.datos) });
+// ---- Resumen para el registro de apuestas ----
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.tipo==='resumen')window.parent.postMessage({tipo:'resumen-respuesta',id:m.id,datos:window.__ultimo||null},'*')});
+// ---- Informe PDF: entrega al sitio principal el desglose tal como se ve ----
+function construirInforme(){
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  const o=$('out');
+  if(!o.innerHTML.trim()) return {css,html:'',nota:'Sin resultados: faltan datos (ranking, puntos, cuotas y línea).'};
+  return {css,html:'<div class="wrap">'+o.outerHTML+'</div>'};
+}
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.tipo==='informe')window.parent.postMessage({tipo:'informe-respuesta',id:m.id,...construirInforme()},'*')});
+if(window.parent!==window) window.parent.postMessage({tipo:'listo'},'*');
+</script>
+</body>
+</html>

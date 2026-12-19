@@ -1,0 +1,16 @@
+######## ATP (52,763 partidos) ########
+== Error fuera de muestra: entrena con el 80% más antiguo, prueba con el 20% más reciente ==
+BO3 Hard  n_test= 4889  MAE modelo=5.025  MAE solo-promedio=5.047  | % Over real por cuartil de juegos esperados (línea 22.0): [0.376, 0.48, 0.5, 0.519]
+BO3 Clay  n_test= 2789  MAE modelo=4.917  MAE solo-promedio=4.925  | % Over real por cuartil de juegos esperados (línea 22.0): [0.398, 0.471, 0.477, 0.503]
+BO3 Grass n_test=  702  MAE modelo=5.086  MAE solo-promedio=5.064  | % Over real por cuartil de juegos esperados (línea 22.0): [0.534, 0.509, 0.486, 0.585]
+BO5 Hard  n_test= 1030  MAE modelo=7.342  MAE solo-promedio=7.743  | % Over real por cuartil de juegos esperados (línea 35.0): [0.329, 0.498, 0.607, 0.628]
+BO5 Clay  n_test=  508  MAE modelo=7.526  MAE solo-promedio=7.699  | % Over real por cuartil de juegos esperados (línea 33.0): [0.425, 0.543, 0.606, 0.638]
+BO5 Grass n_test=  487  MAE modelo=7.537  MAE solo-promedio=7.876  | % Over real por cuartil de juegos esperados (línea 36.0): [0.344, 0.5, 0.587, 0.615]
+
+== Paridad JSON (lo que usa la web) vs scikit-learn ==
+Diferencia máxima en 30 partidos de prueba: 0.00000 juegos
+
+== ¿Agregar la ronda (Round) mejora la predicción? Ventanas temporales, 6 grupos ==
+base                               MAE=5.4913
++Round (una columna por ronda)     MAE=5.4907  diferencia=-0.0006 (±0.0030)
+Conclusión: la diferencia es ~0 -> la ronda no aporta; no se incluye en el modelo.
